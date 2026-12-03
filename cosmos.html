@@ -115,9 +115,9 @@
     ctx.save();ctx.globalCompositeOperation="screen";
     glow(c.x,c.y,Math.max(30,220*base*zoom),"#4f7ecd",.19);
     glow(c.x,c.y,Math.max(20,120*base*zoom),"#70c1e5",.25);
-    for(const d of domains){const q=project(d.center);const dim=selectedDomain&&d!==selectedDomain?.domain&&d!==selectedDomain;const a=dim?.075:.20;glow(q.x,q.y,Math.max(8,d.radius*q.s*1.9),d.color,a);}
+    for(const d of domains){const q=project(d.center);const dim=selectedDomain&&d!==selectedDomain;const a=dim ? .075 : .20;glow(q.x,q.y,Math.max(8,d.radius*q.s*1.9),d.color,a);}
     ctx.restore();
-    for(const p of dust){const q=project(p);if(q.x<-5||q.x>W+5||q.y<-5||q.y>H+5)continue;circle(q.x,q.y,Math.max(.25,p.size*q.s),rgba("#8ba9df",p.alpha*(selectedDomain?.center?.x!==undefined?.45:1)));}
+    for(const p of dust){const q=project(p);if(q.x<-5||q.x>W+5||q.y<-5||q.y>H+5)continue;circle(q.x,q.y,Math.max(.25,p.size*q.s),rgba("#8ba9df",p.alpha*(selectedDomain ? .45 : 1)));}
     for(const r of [115,205,292,385,470])orbit(r,rgba("#7799c7",r===385?.25:.11));
     ctx.setLineDash([2,5]);
     for(const d of domains){const q=project(d.center);line(c,q,rgba(d.color,selectedDomain&&selectedDomain!==d?.045:.25));}
@@ -170,7 +170,7 @@
     raf=0;if(!active||document.hidden)return;
     const dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;
     const moving=Math.abs(zoom-zoomTarget)>.001||Math.abs(pan.x-target.x)+Math.abs(pan.y-target.y)+Math.abs(pan.z-target.z)>.15;
-    if(rotating){yaw+=dt*.045;clock+=dt;dirty=true;}
+    if(rotating){if(!pointer&&!hover)yaw+=dt*.045;clock+=dt;dirty=true;}
     if(moving){const f=1-Math.exp(-dt*10);zoom=lerp(zoom,zoomTarget,f);pan.x=lerp(pan.x,target.x,f);pan.y=lerp(pan.y,target.y,f);pan.z=lerp(pan.z,target.z,f);dirty=true;}
     if(dirty){draw();dirty=false;}
     if(rotating||moving)raf=requestAnimationFrame(frame);else last=0;
@@ -247,11 +247,11 @@
   canvas.addEventListener("pointermove",e=>{
     const p=pos(e);
     if(pointer){const dx=p.x-pointer.x,dy=p.y-pointer.y;if(Math.hypot(p.x-pointer.ox,p.y-pointer.oy)>4)pointer.moved=true;if(pointer.moved){rotating=false;syncRotate();yaw+=dx*.005;pitch=clamp(pitch+dy*.005,.13,1.48);request();}pointer.x=p.x;pointer.y=p.y;return;}
-    const hit=pick(p.x,p.y);showTip(hit,p);canvas.style.cursor=hit?"pointer":"grab";
+    const hit=pick(p.x,p.y);hover=hit;showTip(hit,p);canvas.style.cursor=hit?"pointer":"grab";
   });
   canvas.addEventListener("pointerup",e=>{if(!pointer)return;const p=pos(e);const click=!pointer.moved;pointer=null;if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);if(click){const hit=pick(p.x,p.y);if(hit?.item)selectItem(hit.item);else if(hit?.domain)selectDomain(hit.domain);}});
-  canvas.addEventListener("pointercancel",()=>{pointer=null;tip.style.display="none";});
-  canvas.addEventListener("pointerleave",()=>{tip.style.display="none";});
+  canvas.addEventListener("pointercancel",()=>{pointer=null;hover=null;tip.style.display="none";});
+  canvas.addEventListener("pointerleave",()=>{hover=null;tip.style.display="none";});
   canvas.addEventListener("wheel",e=>{e.preventDefault();zoomTarget=clamp(zoomTarget*Math.exp(-e.deltaY*.0012),.65,6);request();},{passive:false});
   $("zoom-in").addEventListener("click",()=>{zoomTarget=clamp(zoomTarget*1.25,.65,6);request();});
   $("zoom-out").addEventListener("click",()=>{zoomTarget=clamp(zoomTarget/1.25,.65,6);request();});
@@ -260,6 +260,7 @@
   canvas.addEventListener("keydown",e=>{if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","+","=","-","0"].includes(e.key)){e.preventDefault();rotating=false;syncRotate();if(e.key==="ArrowLeft")yaw-=.12;if(e.key==="ArrowRight")yaw+=.12;if(e.key==="ArrowUp")pitch=clamp(pitch-.08,.13,1.48);if(e.key==="ArrowDown")pitch=clamp(pitch+.08,.13,1.48);if(e.key==="+"||e.key==="=")zoomTarget=clamp(zoomTarget*1.25,.65,6);if(e.key==="-")zoomTarget=clamp(zoomTarget/1.25,.65,6);if(e.key==="0")overview();request();}});
   const full=$("full-screen");if(!document.fullscreenEnabled){full.hidden=true;}else full.addEventListener("click",async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $("universe").requestFullscreen();}catch(e){status("当前浏览器无法进入全屏");}});
   document.addEventListener("fullscreenchange",()=>{full.textContent=document.fullscreenElement?"⛶ 退出全屏":"⛶ 全屏";resize();});
+  $("universe").addEventListener("click",async e=>{const a=e.target.closest("a[href^=\"#\"]");if(!a||!document.fullscreenElement)return;e.preventDefault();const hash=a.getAttribute("href");try{await document.exitFullscreen();}catch(err){}const node=document.getElementById(hash.slice(1));if(node){location.hash=hash;node.scrollIntoView({block:"start"});}});
   if("ResizeObserver" in window)new ResizeObserver(resize).observe(sky);else window.addEventListener("resize",resize);
   if("IntersectionObserver" in window)new IntersectionObserver(entries=>{active=entries[0].isIntersecting;if(!active&&raf){cancelAnimationFrame(raf);raf=0;}last=0;if(active)request();},{threshold:0.02}).observe($("universe"));
   document.addEventListener("visibilitychange",()=>{if(document.hidden&&raf){cancelAnimationFrame(raf);raf=0;}last=0;if(!document.hidden)request();});
