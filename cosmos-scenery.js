@@ -76,11 +76,13 @@ window.CosmosScenery={
 themes,
 build(domains){return domains.map(d=>make(d));},
 draw(ctx,models,domains,project,state){
-const {W,H,clock,selectedDomain}=state;
-const entries=domains.map((d,i)=>({d,m:models[i],q:project(d.center)})).sort((a,b)=>b.q.z-a.q.z);
+const {W,H,clock,selectedDomain,opacity=1}=state;
+if(!selectedDomain||opacity<=0)return;
+const i=domains.indexOf(selectedDomain);if(i<0)return;
+const entries=[{d:selectedDomain,m:models[i],q:project(selectedDomain.center)}];
 for(const {d,m,q} of entries){
 const r=d.radius*q.s;if(r<9||q.x<-r*3||q.x>W+r*3||q.y<-r*3||q.y>H+r*3)continue;
-const fade=selectedDomain&&selectedDomain!==d?.20:1;
+const fade=Math.max(0,Math.min(1,opacity));
 const a=clock*.095+d.i*.67,b=Math.sin(d.i*2.37)*.66;
 const p=(v)=>{const w=rotate(v,a,b);return project({x:d.center.x+w[0],y:d.center.y+w[1],z:d.center.z+w[2]});};
 ctx.save();ctx.lineJoin="round";ctx.lineCap="round";
