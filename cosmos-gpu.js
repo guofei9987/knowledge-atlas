@@ -15,7 +15,7 @@ const fragment=[
 "vec3 c=vec3(.005,.009,.024);",
 
 "vec2 n=q*3.;float f=fbm(n+vec2(time*.009,-time*.006));float g=fbm(n*1.55+f*3.1);",
-"float ribbon=exp(-pow((q.y+q.x*.44+.12*sin(q.x*5.))*2.7,2.));",
+"float ribbon=exp(-pow(abs(q.y+q.x*.44+.12*sin(q.x*5.))*2.7,2.));",
 "float cloud=smoothstep(.27,.78,f*.66+g*.58)*ribbon;",
 "float veins=pow(max(0.,1.-abs(g-.49)*4.5),4.)*cloud;",
 "vec3 neb=mix(vec3(.14,.055,.4),vec3(.025,.42,.68),smoothstep(.22,.76,g));",
@@ -23,6 +23,8 @@ const fragment=[
 
 "c+=neb*(cloud*1.24+veins*.54);",
 "c+=vec3(.11,.075,.22)*exp(-length(q+vec2(.32,-.16))*3.2)*f;",
+"float aurora=exp(-abs(q.y-.18*sin(q.x*3.5+time*.025)-.13*g+.22)*12.)*smoothstep(.2,.75,g);",
+"c+=mix(vec3(.10,.55,.47),vec3(.48,.14,.65),f)*aurora*.36;",
 "c+=stars(p+drift*.35,65.,4.)*.85+stars(p+drift*.8,125.,21.)*.55;",
 "c+=stars(p+drift*1.5,205.,45.)*.65;",
 "// The core is a stylized gravitational-lensing approximation, not a physical ray tracer.",
@@ -34,22 +36,22 @@ const fragment=[
 "float band=smoothstep(.65,1.12,dr)*(1.-smoothstep(2.6,4.2,dr));",
 "float strands=pow(.5+.5*sin(dr*18.+gas*7.-time*.55),2.);",
 "vec3 fire=mix(vec3(1.1,.12,.035),vec3(2.3,1.13,.35),smoothstep(.25,.85,gas));",
-"float halo=exp(-pow((rr-1.08)*4.3,2.));float corona=exp(-rr*.86);",
+"float halo=exp(-pow(abs(rr-1.08)*4.3,2.));float corona=exp(-rr*.86);",
 "c+=vec3(.17,.24,.72)*corona*.8+fire*band*(.22+strands*.76)*(.65+.35*cos(angle));",
-"float arc=exp(-pow((length(vec2(bh.x,bh.y*.86))-1.16)*18.,2.));",
+"float arc=exp(-pow(abs(length(vec2(bh.x,bh.y*.86))-1.16)*18.,2.));",
 "c+=vec3(2.2,.92,.24)*(arc*.72+halo*.25)+vec3(.43,.18,.82)*exp(-rr*.6)*.4;",
 "float jet=exp(-abs(bh.x+.18*bh.y)*9.)*exp(-abs(bh.y)*.37)*smoothstep(1.0,1.8,abs(bh.y));",
 "c+=vec3(.25,.56,1.2)*jet*.65;",
 "if(rr<.97)c*=smoothstep(.78,.97,rr)*.08;",
 "float flare=exp(-abs(disk.y)*12.)*exp(-abs(disk.x)*.65);c+=vec3(.95,.32,.12)*flare*.32*step(.98,rr);",
 "}",
-"if(warp>.005){float a=atan(p.y,p.x);float r=length(p);float ray=pow(hash(vec2(floor(a*160.),3.)),10.);c+=vec3(.44,.76,1.8)*ray*warp*smoothstep(.03,.7,r)*(.65+.35*sin(r*16.-time*12.));float shock=exp(-pow((r-(1.-warp)*1.2)*21.,2.));c+=vec3(.23,.46,1.)*shock*warp*.85;}",
+"if(warp>.005){float a=atan(p.y,p.x);float r=length(p);float ray=pow(hash(vec2(floor(a*160.),3.)),10.);c+=vec3(.44,.76,1.8)*ray*warp*smoothstep(.03,.7,r)*(.65+.35*sin(r*16.-time*12.));float shock=exp(-pow(abs(r-(1.-warp)*1.2)*21.,2.));c+=vec3(.23,.46,1.)*shock*warp*.85;}",
 "float v=1.-.54*smoothstep(.25,1.15,length(p));c*=v;",
 "gl_FragColor=vec4(1.-exp(-c*1.55),1.);}"
 ].join("\n");
 const particleVertex=[
 "precision highp float;attribute vec3 position;attribute vec3 tint;attribute float sector;attribute float size;",
-"uniform vec2 viewport;uniform vec3 pan;uniform float yaw,pitch,zoom,base,pixelRatio,focus,time;",
+"uniform vec2 viewport;uniform vec3 pan,core;uniform float yaw,pitch,zoom,base,pixelRatio,focus,time;",
 "varying vec3 color;varying float opacity;",
 "void main(){vec3 p=position-pan;float cy=cos(yaw),sy=sin(yaw),cp=cos(pitch),sp=sin(pitch);",
 "float X=p.x*cy-p.z*sy,Z=p.x*sy+p.z*cy,Y=p.y*cp-Z*sp,D=p.y*sp+Z*cp;",
@@ -57,7 +59,7 @@ const particleVertex=[
 "gl_Position=vec4(pos.x/viewport.x*2.-1.,1.-pos.y/viewport.y*2.,0.,1.);",
 "gl_PointSize=clamp(size*s*pixelRatio,.7,3.5);",
 "color=tint;",
-"opacity=(focus<0.||abs(focus-sector)<.1? .23:.035)*(.75+.25*sin(time*.7+position.x*.12));}"
+"opacity=(focus<0.||abs(focus-sector)<.1? .26:.035)*(.75+.25*sin(time*.7+position.x*.12));if(focus<0.&&distance(pos,core.xy)<core.z*.98)opacity=0.;}"
 ].join("\n");
 const particleFragment="precision mediump float;varying vec3 color;varying float opacity;void main(){float r=length(gl_PointCoord-.5)*2.;float a=max(0.,1.-r*r);gl_FragColor=vec4(color,a*a*opacity);}";
 window.CosmosGPU=function(canvas){
@@ -71,7 +73,7 @@ buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_
 uniforms=Object.fromEntries(["resolution","time","yaw","pitch","zoom","warp","focus","core"].map(n=>[n,gl.getUniformLocation(program,n)]));
 particleProgram=gl.createProgram();gl.attachShader(particleProgram,compile(gl.VERTEX_SHADER,particleVertex));gl.attachShader(particleProgram,compile(gl.FRAGMENT_SHADER,particleFragment));gl.linkProgram(particleProgram);if(!gl.getProgramParameter(particleProgram,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(particleProgram));
 particleBuffer=gl.createBuffer();
-particleUniforms=Object.fromEntries(["viewport","pan","yaw","pitch","zoom","base","pixelRatio","focus","time"].map(n=>[n,gl.getUniformLocation(particleProgram,n)]));
+particleUniforms=Object.fromEntries(["viewport","pan","core","yaw","pitch","zoom","base","pixelRatio","focus","time"].map(n=>[n,gl.getUniformLocation(particleProgram,n)]));
 particleAttribs=["position","tint","sector","size"].map((n,i)=>({loc:gl.getAttribLocation(particleProgram,n),size:[3,3,1,1][i],offset:[0,12,24,28][i]}));
 }catch(e){console.warn("Cosmos: Canvas fallback",e);canvas.hidden=true;return null;}
 canvas.addEventListener("webglcontextlost",e=>{e.preventDefault();dead=true;canvas.hidden=true;window.dispatchEvent(new Event("cosmos-gpu-lost"));});
@@ -94,7 +96,7 @@ particleCount=data.length/8;gl.bindBuffer(gl.ARRAY_BUFFER,particleBuffer);gl.buf
 if(particleCount){
 gl.disableVertexAttribArray(a);gl.useProgram(particleProgram);gl.bindBuffer(gl.ARRAY_BUFFER,particleBuffer);
 for(const p of particleAttribs){gl.enableVertexAttribArray(p.loc);gl.vertexAttribPointer(p.loc,p.size,gl.FLOAT,false,32,p.offset);}
-gl.uniform2f(particleUniforms.viewport,s.W,s.H);gl.uniform3f(particleUniforms.pan,s.pan.x,s.pan.y,s.pan.z);
+gl.uniform2f(particleUniforms.viewport,s.W,s.H);gl.uniform3f(particleUniforms.pan,s.pan.x,s.pan.y,s.pan.z);gl.uniform3f(particleUniforms.core,s.core.x,s.core.y,Math.max(12,58*s.core.s));
 for(const n of ["yaw","pitch","zoom","base","focus","time"])gl.uniform1f(particleUniforms[n],s[n]);gl.uniform1f(particleUniforms.pixelRatio,w/s.W);
 gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.drawArrays(gl.POINTS,0,particleCount);gl.disable(gl.BLEND);
 for(const p of particleAttribs)gl.disableVertexAttribArray(p.loc);

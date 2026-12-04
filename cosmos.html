@@ -77,7 +77,7 @@
   let touring=false,tourTime=0,tourIndex=0,warp=0,chapterHits=[];
   const universe=$("universe"),tourControl=$("cosmic-tour"),navControl=$("cosmic-nav");
   function showNav(v){universe.classList.toggle("show-navigation",v);navControl.setAttribute("aria-pressed",String(v));navControl.textContent=v?"☰ 收起导航":"☰ 知识导航";}
-  navControl.addEventListener("click",()=>showNav(!universe.classList.contains("show-navigation")));
+  navControl.addEventListener("click",()=>{const open=!universe.classList.contains("show-navigation");if(open)stopTour();showNav(open);request();});
   function stopTour(){touring=false;tourControl.setAttribute("aria-pressed","false");tourControl.textContent="▷ 星际巡航";}
   tourControl.addEventListener("click",()=>{if(touring){stopTour();request();return;}showNav(false);touring=true;tourTime=0;tourIndex=0;overview();rotating=!reduced;syncRotate();tourControl.textContent="Ⅱ 停止巡航";tourControl.setAttribute("aria-pressed","true");request();});
   canvas.addEventListener("pointerdown",stopTour);
@@ -180,14 +180,17 @@
       const r=clamp((it.featured?4.2:it.major?3:it.size)*q.s*(found?1.5:1),.8,7.5);
       const a=dim?.14:clamp(.67+.20*Math.sin(it.twinkle+clock*.75),.45,1);
       star(q.x,q.y,r,it.featured?"#ffd48e":hue(it.domain),a,bright&&!dim);
-      if(it===selected){strokeCircle(q.x,q.y,Math.max(7,r+5),"#fff1c9",1);strokeCircle(q.x,q.y,Math.max(10,r+9),rgba(it.domain.color,.55),.7);}
+      if(it===selected){strokeCircle(q.x,q.y,Math.max(7,r+5),"#fff1c9",1);strokeCircle(q.x,q.y,Math.max(10,r+9),rgba(it.domain.color,.55),.7);
+        if(warp>.025){const wave=12+(1-warp)*115;glow(q.x,q.y,wave*.65,it.domain.color,warp*.44);strokeCircle(q.x,q.y,wave,rgba(it.domain.color,warp*.8),2);strokeCircle(q.x,q.y,wave*.72,rgba("#fff1c9",warp*.65),1);}
+        if(it.featured){for(let k=0;k<2;k++){const a=clock*.22+k*Math.PI;const dx=Math.cos(a),dy=Math.sin(a);line(q,{x:q.x+dx*r*9,y:q.y+dy*r*9},rgba("#ffd48e",.58),1.4);}}
+      }
       screenNodes.push({...q,r,dim});
     }
     // GPU core is decorative and deliberately drawn behind data objects.
     const coreR=Math.max(12,58*c.s);
-    if(!gpuOK){glow(c.x,c.y,coreR*2.5,"#ffa955",.65);circle(c.x,c.y,coreR*.46,"#03040a");ctx.beginPath();ctx.ellipse(c.x,c.y,coreR*1.5,coreR*.34,-.25,0,TAU);ctx.lineWidth=3;ctx.strokeStyle="#ffce92";ctx.stroke();}
+    if(!gpuOK&&!selectedDomain){glow(c.x,c.y,coreR*2.5,"#ffa955",.65);circle(c.x,c.y,coreR*.46,"#03040a");ctx.beginPath();ctx.ellipse(c.x,c.y,coreR*1.5,coreR*.34,-.25,0,TAU);ctx.lineWidth=3;ctx.strokeStyle="#ffce92";ctx.stroke();}
     for(const sp of sparks){const a=sp.phase+clock*sp.speed,q=project({x:Math.cos(a)*sp.r,y:0,z:Math.sin(a)*sp.r});circle(q.x,q.y,1.8,"#8ed6fa");}
-    ctx.font="600 10px ui-monospace,monospace";ctx.textAlign="center";ctx.fillStyle="#d1e5ff";ctx.fillText("GUOFEI / CORE",c.x,c.y+coreR*1.7+10);
+    if(!selectedDomain){ctx.font="600 10px ui-monospace,monospace";ctx.textAlign="center";ctx.fillStyle="#f8d9ad";ctx.fillText("GUOFEI / CORE",c.x,c.y+coreR*1.7+10);}
     screenDomains=[];
     const placed=[];
     for(const d of domains){
@@ -199,17 +202,17 @@
       circle(q.x,q.y,2.3,rgba(d.color,dim?.28:1));
       const label=d.short,fs=clamp(11+q.s*.7,11,14);
       ctx.font="600 "+fs+"px system-ui,sans-serif";
-      const tw=ctx.measureText(label).width+15;
+      const subtitle=motifs[d.i]?.[0]||"";const tw=Math.max(ctx.measureText(label).width,ctx.measureText(subtitle).width)+18;
       let lx=clamp(q.x-tw/2,4,Math.max(4,W-tw-4)),ly=q.y+rr+10;
-      if(ly>H-47)ly=q.y-rr-28;
-      for(let j=0;j<4;j++){if(!placed.some(b=>lx<b.x+b.w+4&&lx+tw+4>b.x&&ly<b.y+21&&ly+21>b.y))break;ly+=21;}
+      if(ly>H-66)ly=q.y-rr-45;
+      for(let j=0;j<4;j++){if(!placed.some(b=>lx<b.x+b.w+4&&lx+tw+4>b.x&&ly<b.y+36&&ly+36>b.y))break;ly+=36;}
       if(!dim||!selectedDomain){
-        ctx.fillStyle="#080e1cdd";ctx.fillRect(lx,ly,tw,20);
-        ctx.strokeStyle=rgba(d.color,.42);ctx.lineWidth=.6;ctx.strokeRect(lx+.5,ly+.5,tw-1,19);
-        ctx.fillStyle=d.color;ctx.textAlign="center";ctx.fillText(label,lx+tw/2,ly+14);
+        ctx.fillStyle="#080e1cce";ctx.fillRect(lx,ly,tw,33);
+        ctx.strokeStyle=rgba(d.color,.42);ctx.lineWidth=.6;ctx.strokeRect(lx+.5,ly+.5,tw-1,32);
+        ctx.fillStyle=d.color;ctx.textAlign="center";ctx.fillText(label,lx+tw/2,ly+13);ctx.font="10px system-ui";ctx.fillStyle="#d9e5f1";ctx.fillText(subtitle,lx+tw/2,ly+26);
         placed.push({x:lx,y:ly,w:tw});
       }
-      screenDomains.push({domain:d,...q,r:rr+5,label:{x:lx,y:ly,w:tw,h:20}});
+      screenDomains.push({domain:d,...q,r:rr+5,label:{x:lx,y:ly,w:tw,h:33}});
     }
     if(selectedDomain&&!selected&&zoom>1.9){
       const groups=new Map();
@@ -230,13 +233,13 @@
     const dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;
     if(touring){
       tourTime+=dt;
-      if(tourTime>6){tourTime=0;const step=tourIndex++%(domains.length+1);if(step===domains.length){overview();rotating=!reduced;syncRotate();}else selectDomain(domains[step]);}
+      if(tourTime>9){tourTime=0;const step=tourIndex++%(domains.length+1);if(step===domains.length){overview();rotating=!reduced;syncRotate();}else selectDomain(domains[step]);}
       if(!reduced&&!rotating){clock+=dt*.65;yaw+=dt*.028;dirty=true;}
     }
     if(warp>.002){warp*=Math.exp(-dt*3);dirty=true;}else warp=0;
     const moving=Math.abs(zoom-zoomTarget)>.001||Math.abs(pan.x-target.x)+Math.abs(pan.y-target.y)+Math.abs(pan.z-target.z)>.15;
     if(rotating){if(!pointer&&!hover)yaw+=dt*.045;clock+=dt;dirty=true;}
-    if(moving){const f=reduced?1:1-Math.exp(-dt*10);zoom=lerp(zoom,zoomTarget,f);pan.x=lerp(pan.x,target.x,f);pan.y=lerp(pan.y,target.y,f);pan.z=lerp(pan.z,target.z,f);dirty=true;}
+    if(moving){const f=reduced?1:1-Math.exp(-dt*4.2);zoom=lerp(zoom,zoomTarget,f);pan.x=lerp(pan.x,target.x,f);pan.y=lerp(pan.y,target.y,f);pan.z=lerp(pan.z,target.z,f);dirty=true;}
     if(dirty){draw();dirty=false;}
     if(rotating||moving||touring||warp>.002)raf=requestAnimationFrame(frame);else last=0;
   }
@@ -336,5 +339,5 @@
   if("IntersectionObserver" in window)new IntersectionObserver(entries=>{active=entries[0].isIntersecting;if(!active&&raf){cancelAnimationFrame(raf);raf=0;}last=0;if(active)request();},{threshold:0.02}).observe($("universe"));
   document.addEventListener("visibilitychange",()=>{if(document.hidden&&raf){cancelAnimationFrame(raf);raf=0;}last=0;if(!document.hidden)request();});
   if(!ctx){status("Canvas 不可用，请使用左侧星系或下方完整目录");rotating=false;}
-  syncRotate();overview();resize();if(!reduced)tourControl.click();
+  syncRotate();overview();resize();if(!reduced)tourControl.click();else showNav(true);
 })();</script></body></html>
