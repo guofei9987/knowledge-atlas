@@ -56,3 +56,9 @@ main{padding-inline:14px}
 .sector-rail,.observatory{background:#080d1be6;border-color:#8195bd2d}
 #sky-tooltip{background:#090e1aeb;border:1px solid #8397b44a;box-shadow:0 8px 24px #0007}
 @media(max-width:900px){.sky-title{top:12px}.sky-title h2{letter-spacing:.22em}}
+
+/* Compact section transport and explicit article link; never auto-open the inspector. */
+#prev-sector,#next-sector{font-size:13px;min-width:38px;font-variant-numeric:tabular-nums}
+#cosmic-read{display:inline-block;pointer-events:auto;margin-top:7px;color:#e7c68d;text-decoration:none;font-size:12px;border-bottom:1px solid #e7c68d55;padding:2px 0}
+#cosmic-read[hidden]{display:none}
+#cosmic-read:hover,#cosmic-read:focus-visible{color:#fff3d9;border-color:#fff3d9}
