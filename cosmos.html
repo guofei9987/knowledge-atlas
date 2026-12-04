@@ -3,7 +3,7 @@
 </style><link rel="stylesheet" href="cosmos-cinematic.css"></head><body><main><header><div class="topline"><div><h1>知识星图 <em>KNOWLEDGE COSMOS</em></h1><p>GUOFEI / 个人知识宇宙 · 十一领域 · 精选文章金色高亮</p></div><p><a href="https://www.guofei.site/">guofei.site</a> · <a href="https://www.guofei.site/me.html">关于我</a> · <a class="switch-view" href="index.html">▦ 主题知识地图</a></p></div><div class="stats"><div><b>405</b><span>线上技术文章</span></div><div><b>406</b><span>笔记条目</span></div><div><b>282</b><span>阅读记录</span></div><div><b>43</b><span>仓库</span></div><div><b>42</b><span>学习成果</span></div><div><b>69.5万</b><span>备份笔记字数</span></div><div><b>86</b><span>Steam 游戏（摘要）</span></div></div><p>技术索引、Steam：2026-12-03 获取 · 其他领域保留上一版数据快照 · 非实时统计</p></header><section class="cosmos-hero universe" id="universe" aria-label="交互式知识宇宙">
 <div class="universe-top"><div class="mission"><span class="live-dot"></span> GUOFEI / PERSONAL KNOWLEDGE OBSERVATORY <span class="mission-sep">/</span> <span id="mission-clock">CELESTIAL ARCHIVE</span></div><div class="universe-actions"><a href="index.html">▦ 实用地图</a><a href="#archive">↓ 完整目录</a><label><select class="cosmic-select" id="cosmic-mode" aria-label="美术模式"><option value="cosmos">万象星海</option><option value="atlas">战术星图</option><option value="gold">黄金天体仪</option><option value="cinema">电影模式</option></select></label><label><select class="cosmic-select" id="cosmic-quality" aria-label="画质"><option value="0">流畅</option><option value="1" selected>高画质</option><option value="2">极致</option></select></label><button id="cosmic-tour" type="button" aria-pressed="false">▷ 星际巡航</button><button id="full-screen" type="button" title="全屏星图">⛶ 全屏</button></div></div>
 <div class="universe-grid">
-<aside class="sector-rail"><div class="overline">SECTORS / 11</div><h2>知识星系</h2><div id="sector-list"></div><div class="rail-foot"><span class="gold-star">✦</span> 作者精选 &nbsp; <span class="ordinary-star">·</span> 普通知识<br>星体分布为艺术化布局，非知识距离测量。</div></aside>
+<aside class="sector-rail"><div class="overline">SECTORS / 11</div><h2>知识星系</h2><div id="sector-list"></div><div class="rail-foot"><span class="gold-star">✦</span> 作者精选 &nbsp; <span class="ordinary-star">·</span> 普通知识<br>星体分布、星尘与宇宙纤维为艺术化布局，非知识距离测量。</div></aside>
 <div class="sky"><canvas id="cosmic-gpu" aria-hidden="true"></canvas><canvas id="star-canvas" tabindex="0" aria-label="知识星系互动图。拖动旋转，滚轮缩放，方向键旋转，点击星体查看知识。"></canvas><div class="sky-title"><div class="overline">AN ATLAS OF CURIOSITY / 01</div><h2>知识<span>宇宙</span></h2><p>以数学为法则 · 以知识为星辰</p><div id="cosmic-breadcrumb">UNIVERSE / OVERVIEW</div></div><div id="sky-tooltip" role="status"></div><div class="sky-controls"><button id="zoom-out" type="button" aria-label="缩小">−</button><button id="zoom-in" type="button" aria-label="放大">＋</button><button id="rotate-toggle" type="button" aria-pressed="false">Ⅱ 暂停</button><button id="reset-view" type="button">◎ 全景</button></div><div class="sky-hint"><span id="view-status">正在构建星系</span><span>拖动旋转 · 滚轮缩放 · 点击探索</span></div></div>
 <aside class="observatory"><div class="overline">OBJECT INSPECTOR</div><label class="search-box"><span>⌕</span><input id="star-search" type="search" placeholder="搜索任意知识…" autocomplete="off" aria-label="搜索知识星体"></label><div id="star-details" aria-live="polite"><div class="overline">DEEP FIELD</div><h2>探索未知</h2><p>选择星系或星体，查看相关知识与原文。</p></div></aside>
 </div><div class="universe-bottom"><div><span class="overline">CATALOGUED OBJECTS</span><strong id="cosmos-count">1,260</strong></div><div><span class="overline">CURATED STARS</span><strong id="cosmos-featured">18</strong></div><div><span class="overline">KNOWLEDGE SECTORS</span><strong>11</strong></div><div class="universe-note">每颗彩色星体对应实际条目<br>金色恒星代表 🔥 精选文章</div><a class="archive-jump" href="#archive">进入知识档案 ↓</a></div>
@@ -58,7 +58,7 @@
       let phase=ang+r/d.radius*1.7,rr=r,yy=y;
       if(d.i===1){rr=Math.pow(random(),1.6)*d.radius+7;yy=(random()-.5)*rr;}
       if(d.i===2||d.i===4){rr=d.radius*(.62+.30*random());phase=ang;yy=(random()-.5)*d.radius*.25;}
-      if(d.i===3||d.i===6||d.i===11){phase=ang;rr=d.radius*(.18+.72*random());yy=Math.sin(g*2.4)*d.radius*.28+y;}
+      if(d.i===3||d.i===6||d.i===10){phase=ang;rr=d.radius*(.18+.72*random());yy=Math.sin(g*2.4)*d.radius*.28+y;}
       if(d.i===9){phase=ang*1.4+(g%2)*Math.PI;rr=d.radius*.55;yy=(g/Math.max(1,groups-1)-.5)*d.radius*1.4+y*.35;}
       const tilt=Math.sin(d.i*2.37)*.66,x=Math.cos(phase)*rr,z=Math.sin(phase)*rr;
       item.p={x:d.center.x+x,y:d.center.y+yy*Math.cos(tilt)-z*Math.sin(tilt),z:d.center.z+z*Math.cos(tilt)+yy*Math.sin(tilt)};
@@ -73,7 +73,7 @@
   let yaw=-.42,pitch=.91,zoom=1,zoomTarget=1,pan={x:0,y:0,z:0},target={x:0,y:0,z:0};
   let rotating=!reduced,active=true,dirty=true,raf=0,last=0,clock=0,selected=null,selectedDomain=null,hover=null,hoverPos=null,query="",matches=new Set(),screenNodes=[],screenDomains=[],pointer=null;
   const rotateBtn=$("rotate-toggle");
-  const gpu=window.CosmosGPU?.($("cosmic-gpu"));
+  const gpu=window.CosmosGPU?.($("cosmic-gpu"));gpu?.setDomains(domains);
   let mode="cosmos",quality=matchMedia("(max-width:900px)").matches?0:1,touring=false,tourTime=0,tourIndex=0,warp=0,chapterHits=[];
   const universe=$("universe"),modeControl=$("cosmic-mode"),qualityControl=$("cosmic-quality"),tourControl=$("cosmic-tour");
   qualityControl.value=String(quality);
@@ -87,6 +87,7 @@
   rail.addEventListener("click",stopTour);
   details.addEventListener("click",stopTour);
   $("reset-view").addEventListener("click",stopTour);
+  $("zoom-in").addEventListener("click",stopTour);$("zoom-out").addEventListener("click",stopTour);canvas.addEventListener("wheel",stopTour,{passive:true});canvas.addEventListener("keydown",stopTour);
   rotateBtn.addEventListener("click",stopTour);
   window.addEventListener("cosmos-gpu-lost",request);
   function isArt(){return mode!=="atlas";}
@@ -174,7 +175,7 @@
     if(!ctx||W<1||H<1)return;
     ctx.setTransform(dpr,0,0,dpr,0,0);
     ctx.clearRect(0,0,W,H);
-    const gpuOK=gpu?.draw({W,H,time:clock,yaw,pitch,zoom,quality,mode:["cosmos","atlas","gold","cinema"].indexOf(mode),warp});
+    const gpuOK=gpu?.draw({W,H,time:clock,yaw,pitch,zoom,quality,mode:["cosmos","atlas","gold","cinema"].indexOf(mode),warp,pan,base,focus:selectedDomain?selectedDomain.i:-1});
     if(!gpuOK){ctx.fillStyle="#030610";ctx.fillRect(0,0,W,H);}
     if(!gpuOK||mode==="atlas"){
     const c=project({x:0,y:0,z:0});
@@ -266,7 +267,7 @@
     if(warp>.002){warp*=Math.exp(-dt*3);dirty=true;}else warp=0;
     const moving=Math.abs(zoom-zoomTarget)>.001||Math.abs(pan.x-target.x)+Math.abs(pan.y-target.y)+Math.abs(pan.z-target.z)>.15;
     if(rotating){if(!pointer&&!hover)yaw+=dt*.045;clock+=dt;dirty=true;}
-    if(moving){const f=1-Math.exp(-dt*10);zoom=lerp(zoom,zoomTarget,f);pan.x=lerp(pan.x,target.x,f);pan.y=lerp(pan.y,target.y,f);pan.z=lerp(pan.z,target.z,f);dirty=true;}
+    if(moving){const f=reduced?1:1-Math.exp(-dt*10);zoom=lerp(zoom,zoomTarget,f);pan.x=lerp(pan.x,target.x,f);pan.y=lerp(pan.y,target.y,f);pan.z=lerp(pan.z,target.z,f);dirty=true;}
     if(dirty){draw();dirty=false;}
     if(rotating||moving||touring||warp>.002)raf=requestAnimationFrame(frame);else last=0;
   }
@@ -322,10 +323,10 @@
     if(!sorted.length)details.append(create("p","","没有匹配的知识记录。"));
     for(const it of sorted.slice(0,60))details.append(result(it));
     if(sorted.length>60)details.append(create("p","","仅显示前60个匹配，进一步缩小关键词可定位其他条目。完整目录未过滤。"));
-    status("SEARCH / "+matches.size+" MATCHES");request();
+    $("cosmic-breadcrumb").textContent="SEARCH / "+matches.size+" MATCHES";status("SEARCH / "+matches.size+" MATCHES");request();
   }
   search.addEventListener("input",runSearch);
-  search.addEventListener("keydown",e=>{if(e.key==="Enter"&&matches.size){e.preventDefault();selectItem([...matches][0]);}if(e.key==="Escape"){overview();search.blur();}});
+  search.addEventListener("keydown",e=>{if(e.key==="Enter"&&matches.size){e.preventDefault();selectItem([...matches].sort((a,b)=>Number(b.title.toLowerCase().includes(query))-Number(a.title.toLowerCase().includes(query))||Number(b.featured)-Number(a.featured))[0]);}if(e.key==="Escape"){overview();search.blur();}});
   function pick(x,y){
     for(const q of chapterHits)if(Math.hypot(x-q.x,y-q.y)<q.r)return {chapter:q.chapter,domain:selected.domain};
     // Labels take precedence over individual dots, then use nearest star.
