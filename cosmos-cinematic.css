@@ -65,10 +65,8 @@ main{padding-inline:14px}
 
 /* Stable cinematic map annotations. Independent of animated Canvas pixels. */
 #sector-labels{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
-#sector-labels[hidden],.sector-label[hidden]{display:none}
-.sector-label{position:absolute;top:0;left:0;display:flex;align-items:center;gap:7px;white-space:nowrap;padding:5px 9px 5px 7px;border:1px solid #9baed52b;border-radius:5px;background:linear-gradient(105deg,#121a2bd9,#09101bb8);color:#d8e3f3;font:500 13px/1.25 system-ui,sans-serif;letter-spacing:.035em;box-shadow:0 3px 14px #0005;will-change:transform;transition:none}
-.sector-label i{width:5px;height:5px;flex:none;border-radius:50%;background:var(--sector-color);box-shadow:0 0 7px var(--sector-color)}
-.sector-label span{display:block}
+#sector-labels[hidden]{display:none}
+.sector-label{position:absolute;top:0;left:0;white-space:nowrap;padding:2px 4px;color:var(--sector-color);font:600 14px/1.3 system-ui,sans-serif;letter-spacing:.06em;text-shadow:0 1px 3px #030610,0 0 6px #030610,0 0 12px var(--sector-color);will-change:transform;transition:none}
 #sky-tooltip{z-index:5;max-width:min(310px,calc(100% - 20px));border:1px solid #7891bd48;border-radius:9px;padding:11px 13px;background:linear-gradient(145deg,#121c2ff5,#080e1cf5);box-shadow:0 8px 28px #0008;font-size:12px;color:#e4eaf6;line-height:1.45}
 #sky-tooltip .tip-title{font-size:13px;font-weight:600;overflow-wrap:anywhere}
 #sky-tooltip .tip-meta{color:#9fb1cc}
@@ -76,4 +74,4 @@ main{padding-inline:14px}
 #sky-tooltip .tip-kicker{font:10px/1.5 ui-monospace,monospace;color:#a2b5d4;letter-spacing:.06em;margin-bottom:4px}
 #sky-tooltip .tip-group{font-size:12px;line-height:1.55;color:#d6e0ef;overflow-wrap:anywhere}
 #sky-tooltip .tip-action{margin-top:8px;color:#d4b98c;font-size:10px}
-@media(max-width:650px){.sector-label{font-size:11px;padding:4px 6px;gap:4px}}
+@media(max-width:650px){.sector-label{font-size:11px;padding:2px 3px}}
