@@ -79,7 +79,7 @@
   const labelStates=domains.map(d=>{
     const el=document.createElement("div");el.className="sector-label";el.style.setProperty("--sector-color",d.overviewColor);
     const mark=document.createElement("i");const title=document.createElement("span");title.textContent=d.short;el.append(mark,title);labelLayer.append(el);
-    return {el,x:0,y:0,ax:0,ay:0,w:0,h:0,ready:false};
+    return {el,x:0,y:0,ax:0,ay:0,w:0,h:0,ready:false,paintX:null,paintY:null};
   });
   // Real catalogue group titles, not generated suggestions.
   const groupTitles=domains.map(d=>[...new Set(d.items.map(it=>it.group))]);
@@ -139,7 +139,7 @@
     if(W<1||H<1)return;
     dpr=Math.min(window.devicePixelRatio||1,2);
     canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
-    base=Math.min(W/1050,H/790);for(const s of labelStates)s.ready=false;request();
+    base=Math.min(W/1050,H/790);for(const s of labelStates){s.ready=false;s.paintX=s.paintY=null;}request();
   }
   function project(p){
     const x=p.x-pan.x,y=p.y-pan.y,z=p.z-pan.z;
@@ -166,7 +166,7 @@
     // them back toward their preferred location. No per-frame ranking/slot changes.
     const show=visible&&!query;
     labelLayer.hidden=!show;
-    if(!show){for(const s of labelStates){s.el.hidden=true;s.ready=false;}return;}
+    if(!show){for(const s of labelStates){s.el.hidden=true;s.ready=false;s.paintX=s.paintY=null;}return;}
     const active=[],margin=7,minY=Math.min(112,H*.19);
     const present=new Set(screenDomains.map(d=>d.domain.i));
     for(let i=0;i<labelStates.length;i++)if(!present.has(i)){labelStates[i].el.hidden=true;labelStates[i].ready=false;}
@@ -196,7 +196,15 @@
     }
     for(const {d,s} of active){
       // Integer CSS-pixel positions prevent changing subpixel text rasterization.
-      const x=Math.round(s.x),y=Math.round(s.y);
+      // Even when two anchors cross, interpolate the displayed position.
+      // Do not change label opacity or visibility near the frame boundary.
+      if(s.paintX===null||reduced){s.paintX=s.x;s.paintY=s.y;}
+      else{
+        const dx=s.x-s.paintX,dy=s.y-s.paintY;
+        const length=Math.hypot(dx,dy),f=length<.15?1:Math.min(.24,2.8/length);
+        s.paintX+=dx*f;s.paintY+=dy*f;
+      }
+      const x=Math.round(s.paintX),y=Math.round(s.paintY);
       const transform="translate3d("+x+"px,"+y+"px,0)";
       if(s.el.style.transform!==transform)s.el.style.transform=transform;
       d.label={x,y,w:s.w,h:s.h};
@@ -252,7 +260,7 @@
     screenDomains=[];
     if(!isObject&&!query)for(const d of domains){
       if(isDomain&&d!==selectedDomain)continue;
-      const q=project(d.center);if(q.x<-15||q.x>W+15||q.y<-15||q.y>H+15)continue;
+      const q=project(d.center);if(!isOverview&&(q.x<-15||q.x>W+15||q.y<-15||q.y>H+15))continue;
       const rr=clamp(5*q.s,3,9);
       if(isOverview){
         glow(q.x,q.y,rr*3.5,d.overviewColor,.21);
