@@ -214,15 +214,14 @@
     // Continuous soft light instead of outlined orbits / guide lines.
     ctx.save();ctx.globalCompositeOperation="screen";
     if(!isObject)for(const d of domains){
-      if(isDomain&&d!==selectedDomain)continue;
-      const q=project(d.center);glow(q.x,q.y,Math.max(8,d.radius*q.s*2.3),hue(d),isOverview?.075:.22);
+      const q=project(d.center);glow(q.x,q.y,Math.max(8,d.radius*q.s*2.3),hue(d),isOverview?.075:d===selectedDomain?.16:.04);
     }
     ctx.restore();
     // A landmark is a reveal, not a permanent prop. Render precisely one after arriving.
     if(isDomain&&models){
       const distance=Math.hypot(pan.x-target.x,pan.y-target.y,pan.z-target.z);
       const reveal=reduced?1:clamp(1-distance/180,0,1)*clamp((zoom-1.15)/.85,0,1);
-      if(reveal>.01)window.CosmosScenery.draw(ctx,models,domains,project,{W,H,clock,selectedDomain,opacity:reveal*.92});
+      if(reveal>.01)window.CosmosScenery.draw(ctx,models,domains,project,{W,H,clock,selectedDomain,opacity:reveal*.38});
     }
     const objs=all.map(item=>({item,...project(item.p)})).sort((a,b)=>b.z-a.z);
     screenNodes=[];
@@ -232,7 +231,7 @@
       const dim=(selectedDomain&&!focus)||(query&&!found)||(isObject&&!current);
       const bright=current||found||(!isObject&&it.featured&&!dim);
       const r=current?clamp(6*q.s,5,12):clamp((it.featured?2.4:it.major?1.45:it.size*.72)*q.s*(found?1.6:1),.45,isOverview?2.5:4.6);
-      const alpha=dim?(isObject?.035:.045):current?1:found?.98:it.featured?.78:isOverview?.34:.57;
+      const alpha=dim?(isObject?.035:query?.045:.075):current?1:found?.98:it.featured?.78:isOverview?.34:.64;
       star(q.x,q.y,r,current||it.featured?"#ffd995":hue(it.domain),alpha,bright);
       if(current){
         glow(q.x,q.y,r*9,"#f4c78a",.34);
@@ -244,13 +243,12 @@
     // Eleven compact, clickable domain titles in the overview, never article-label clutter.
     screenDomains=[];
     if(!isObject&&!query)for(const d of domains){
-      if(isDomain&&d!==selectedDomain)continue;
       const q=project(d.center);if(!isOverview&&(q.x<-15||q.x>W+15||q.y<-15||q.y>H+15))continue;
       const rr=clamp(5*q.s,3,9);
-      if(isOverview){
-        glow(q.x,q.y,rr*3.5,d.overviewColor,.21);
-        strokeCircle(q.x,q.y,rr,rgba(d.overviewColor,.46),.65);
-        circle(q.x,q.y,1.5,rgba("#d7e3fa",.72));
+      if(isOverview||d!==selectedDomain){
+        glow(q.x,q.y,rr*3.5,d.overviewColor,isOverview?.21:.12);
+        strokeCircle(q.x,q.y,rr,rgba(d.overviewColor,isOverview?.46:.29),.65);
+        circle(q.x,q.y,1.5,rgba(d.overviewColor,isOverview?.82:.50));
       }
       screenDomains.push({domain:d,...q,r:rr+3,clusterR:Math.max(12,d.radius*q.s*.80),label:null});
     }
@@ -345,15 +343,36 @@
   search.addEventListener("keydown",e=>{if(e.key==="Enter"&&matches.size){e.preventDefault();selectItem([...matches].sort((a,b)=>Number(b.title.toLowerCase().includes(query))-Number(a.title.toLowerCase().includes(query))||Number(b.featured)-Number(a.featured))[0]);}if(e.key==="Escape"){overview();search.blur();}});
   function pick(x,y,preview=false){
     for(const q of chapterHits)if(selected&&Math.hypot(x-q.x,y-q.y)<q.r)return {chapter:q.chapter,domain:selected.domain};
-    // All overview entry points select a sector first, except search results.
-    if(!selectedDomain&&!query)for(const d of screenDomains){const l=d.label;if(l&&x>=l.x&&x<=l.x+l.w&&y>=l.y&&y<=l.y+l.h)return {domain:d.domain};}
-    if(!selectedDomain&&!query)for(const d of screenDomains)if(Math.hypot(d.x-x,d.y-y)<=d.r)return {domain:d.domain};
+    // A visible neighboring sector remains a navigation target even when dimmed.
+    const sectorNavigation=!selected&&!query;
+    if(sectorNavigation){
+      for(const d of screenDomains){const l=d.label;if(l&&x>=l.x&&x<=l.x+l.w&&y>=l.y&&y<=l.y+l.h)return {domain:d.domain};}
+      let marker=null,markerDist=Infinity;
+      for(const d of screenDomains){
+        if(d.domain===selectedDomain)continue;
+        const dd=Math.hypot(d.x-x,d.y-y);
+        if(dd<=d.r&&dd<markerDist){marker=d;markerDist=dd;}
+      }
+      if(marker)return {domain:marker.domain};
+    }
     let nearest=null,dist=Infinity;
-    for(const q of screenNodes){if(q.dim)continue;const dd=Math.hypot(q.x-x,q.y-y);const limit=q.item.featured?11:Math.max(5,q.r+3);if(dd<limit&&dd<dist){nearest=q;dist=dd;}}
-    if(nearest)return !preview&&!selectedDomain&&!query?{domain:nearest.item.domain}:{item:nearest.item,domain:nearest.item.domain};
-    if(!selectedDomain&&!query){
-      const candidates=screenDomains.map(d=>({d,dist:Math.hypot(d.x-x,d.y-y)})).filter(o=>o.dist<=o.d.clusterR).sort((a,b)=>a.dist-b.dist);
-      if(candidates.length)return {domain:candidates[0].d.domain};
+    for(const q of screenNodes){
+      if(q.dim&&!sectorNavigation)continue;
+      const dd=Math.hypot(q.x-x,q.y-y),limit=q.item.featured?11:Math.max(5,q.r+3);
+      if(dd<limit&&dd<dist){nearest=q;dist=dd;}
+    }
+    if(nearest){
+      const item=nearest.item,domain=item.domain;
+      return !preview&&sectorNavigation&&domain!==selectedDomain?{domain}:{item,domain};
+    }
+    if(sectorNavigation){
+      let cluster=null,clusterDist=Infinity;
+      for(const d of screenDomains){
+        if(d.domain===selectedDomain)continue;
+        const dd=Math.hypot(d.x-x,d.y-y);
+        if(dd<=d.clusterR&&dd<clusterDist){cluster=d;clusterDist=dd;}
+      }
+      if(cluster)return {domain:cluster.domain};
     }
     for(const d of screenDomains)if(Math.hypot(d.x-x,d.y-y)<d.r+6)return {domain:d.domain};
     return null;
@@ -362,21 +381,21 @@
   let tipKey=null;
   function showTip(hit,p){
     if(!hit){tip.style.display="none";tipKey=null;return;}
-    const overviewPreview=!selectedDomain&&!query;
+    const sectorPreview=!selected&&!query&&hit.domain!==selectedDomain;
     const key=hit.chapter||hit.item||hit.domain;
     if(tipKey!==key||tip.style.display==="none"){
       tipKey=key;
       const title=create("span","tip-title",hit.chapter?.title||hit.item?.title||hit.domain.name);
       const subtitle=hit.chapter?"章节 / 打开原文":hit.item?hit.item.group+" · "+(hit.item.featured?"✦ 精选文章":hit.item.type):hit.domain.items.length+" 个知识条目";
       tip.replaceChildren(title,create("small","tip-meta",subtitle));
-      if(overviewPreview&&!hit.item&&!hit.chapter){
+      if(sectorPreview&&!hit.item&&!hit.chapter){
         const groups=groupTitles[hit.domain.i]||[];
         const list=create("div","tip-groups");list.append(create("div","tip-kicker","子领域 / "+groups.length));
         for(const name of groups.slice(0,7))list.append(create("div","tip-group",name));
         if(groups.length>7)list.append(create("small","","另有 "+(groups.length-7)+" 个子领域"));
         tip.append(list);
       }
-      if(overviewPreview)tip.append(create("small","tip-action","点击进入领域奇观"));
+      if(sectorPreview)tip.append(create("small","tip-action",selectedDomain?"点击切换星团":"点击进入领域奇观"));
       tip.style.display="block";
     }
     const w=tip.offsetWidth||250,h=tip.offsetHeight||72;
