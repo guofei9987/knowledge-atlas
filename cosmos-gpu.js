@@ -55,14 +55,14 @@ const fragment=[
 ].join("\n");
 const particleVertex=[
 "precision highp float;attribute vec3 position;attribute vec3 tint;attribute float sector;attribute float size;",
-"uniform vec2 viewport;uniform vec3 pan,tintFocus;uniform float yaw,pitch,zoom,base,pixelRatio,focus,time,objectFocus;",
+"uniform vec2 viewport;uniform vec3 pan;uniform float yaw,pitch,zoom,base,pixelRatio,focus,time,objectFocus;",
 "varying mediump vec3 color;varying mediump float opacity;",
 "void main(){vec3 p=position-pan;float cy=cos(yaw),sy=sin(yaw),cp=cos(pitch),sp=sin(pitch);",
 "float X=p.x*cy-p.z*sy,Z=p.x*sy+p.z*cy,Y=p.y*cp-Z*sp,D=p.y*sp+Z*cp;",
 "float s=base*zoom*1050./max(100.,1050.+D);vec2 pos=vec2(X*s+viewport.x*.5,Y*s+viewport.y*.51);",
 "gl_Position=vec4(pos.x/viewport.x*2.-1.,1.-pos.y/viewport.y*2.,0.,1.);",
 "gl_PointSize=clamp(size*s*pixelRatio,.6,2.8);",
-"color=(focus>=0.&&abs(focus-sector)<.1)?mix(tint,tintFocus,.65):tint;",
+"color=tint;",
 "float weight=focus<0.? (sector< -1.5? .115:sector<0.? .105:.085):abs(focus-sector)<.1? .15:sector< -1.5? 0.:.007;",
 "opacity=weight*(.89+.11*sin(time*.36+position.x*.12))*(1.-objectFocus*.88);}"
 ].join("\n");
@@ -78,7 +78,7 @@ buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_
 uniforms=Object.fromEntries(["resolution","time","yaw","pitch","warp","focus","core","tint","objectFocus"].map(n=>[n,gl.getUniformLocation(program,n)]));
 particleProgram=gl.createProgram();gl.attachShader(particleProgram,compile(gl.VERTEX_SHADER,particleVertex));gl.attachShader(particleProgram,compile(gl.FRAGMENT_SHADER,particleFragment));gl.linkProgram(particleProgram);if(!gl.getProgramParameter(particleProgram,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(particleProgram));
 particleBuffer=gl.createBuffer();
-particleUniforms=Object.fromEntries(["viewport","pan","yaw","pitch","zoom","base","pixelRatio","focus","time","tintFocus","objectFocus"].map(n=>[n,gl.getUniformLocation(particleProgram,n)]));
+particleUniforms=Object.fromEntries(["viewport","pan","yaw","pitch","zoom","base","pixelRatio","focus","time","objectFocus"].map(n=>[n,gl.getUniformLocation(particleProgram,n)]));
 particleAttribs=["position","tint","sector","size"].map((n,i)=>({loc:gl.getAttribLocation(particleProgram,n),size:[3,3,1,1][i],offset:[0,12,24,28][i]}));
 }catch(e){console.warn("Cosmos: Canvas fallback",e);canvas.hidden=true;return null;}
 canvas.addEventListener("webglcontextlost",e=>{e.preventDefault();dead=true;canvas.hidden=true;window.dispatchEvent(new Event("cosmos-gpu-lost"));});
@@ -91,7 +91,7 @@ for(let i=0;i<44000;i++){
 const d=domains[i%domains.length],j=d.i,r=d.radius*Math.pow(rnd(),.72)*1.12,a=rnd()*TAU;
 const tangent=j%3*TAU/3+Math.hypot(d.center.x,d.center.z)*.009+.8;
 const u=r*Math.cos(a),v=r*.55*Math.sin(a),x=u*Math.cos(tangent)-v*Math.sin(tangent),z=u*Math.sin(tangent)+v*Math.cos(tangent),y=(rnd()-.5)*r*.46;
-const hex=d.overviewColor;const rgb=[1,3,5].map(k=>parseInt(hex.slice(k,k+2),16)/255);
+const hex=d.color;const rgb=[1,3,5].map(k=>parseInt(hex.slice(k,k+2),16)/255);
 data.push(d.center.x+x,d.center.y+y,d.center.z+z,...rgb,j,.45+rnd()*1.45);
 }
 for(let i=0;i<22000;i++){
@@ -120,7 +120,7 @@ if(particleCount){
 gl.disableVertexAttribArray(a);gl.useProgram(particleProgram);gl.bindBuffer(gl.ARRAY_BUFFER,particleBuffer);
 for(const p of particleAttribs){gl.enableVertexAttribArray(p.loc);gl.vertexAttribPointer(p.loc,p.size,gl.FLOAT,false,32,p.offset);}
 gl.uniform2f(particleUniforms.viewport,s.W,s.H);gl.uniform3f(particleUniforms.pan,s.pan.x,s.pan.y,s.pan.z);
-for(const n of ["yaw","pitch","zoom","base","focus","time","objectFocus"])gl.uniform1f(particleUniforms[n],Number(s[n]));gl.uniform3f(particleUniforms.tintFocus,...tint);gl.uniform1f(particleUniforms.pixelRatio,w/s.W);
+for(const n of ["yaw","pitch","zoom","base","focus","time","objectFocus"])gl.uniform1f(particleUniforms[n],Number(s[n]));gl.uniform1f(particleUniforms.pixelRatio,w/s.W);
 gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.drawArrays(gl.POINTS,0,particleCount);gl.disable(gl.BLEND);
 for(const p of particleAttribs)gl.disableVertexAttribArray(p.loc);
 }return true;}};
