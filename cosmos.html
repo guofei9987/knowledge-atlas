@@ -344,7 +344,9 @@
     for(const q of chapterHits)if(selected&&Math.hypot(x-q.x,y-q.y)<q.r)return {chapter:q.chapter,domain:selected.domain};
     // A visible neighboring sector remains a navigation target even when dimmed.
     const sectorNavigation=!selected&&!query;
-    if(sectorNavigation){
+    // On hover, actual stars take priority over sector labels and center markers.
+    // On click, sector labels and markers retain navigation priority.
+    if(sectorNavigation&&!preview){
       for(const d of screenDomains){const l=d.label;if(l&&x>=l.x&&x<=l.x+l.w&&y>=l.y&&y<=l.y+l.h)return {domain:d.domain};}
       let marker=null,markerDist=Infinity;
       for(const d of screenDomains){
@@ -365,6 +367,7 @@
       return !preview&&sectorNavigation&&domain!==selectedDomain?{domain}:{item,domain};
     }
     if(sectorNavigation){
+      if(preview)for(const d of screenDomains){const l=d.label;if(l&&x>=l.x&&x<=l.x+l.w&&y>=l.y&&y<=l.y+l.h)return {domain:d.domain};}
       let cluster=null,clusterDist=Infinity;
       for(const d of screenDomains){
         if(d.domain===selectedDomain)continue;
