@@ -1,0 +1,118 @@
+/* COSMOS / cinematic edition — independent of the catalogue */
+:root{--cosmic-gold:#f8d794}
+body{background:#02040b}
+main{padding-inline:14px}
+.universe{border:1px solid #263954;border-radius:13px;background:#030610;box-shadow:0 0 90px #51449926}
+.universe-top,.universe-bottom{background:linear-gradient(115deg,#0a1022,#11152a,#070c17)}
+.universe-top{height:auto;min-height:52px;gap:8px;flex-wrap:wrap;padding:10px 16px}
+.universe-actions{gap:6px;flex-wrap:wrap}
+.universe-actions button,.universe-actions a,.sky-controls button,.archive-jump{border-radius:7px;border-color:#718ab34a;background:#131e35bb;transition:background .2s,color .2s,border-color .2s}
+.universe-grid{grid-template-columns:184px minmax(0,1fr) 250px;height:clamp(630px,82vh,1000px);isolation:isolate;position:relative;gap:12px;padding:12px}
+.sky{grid-area:1/1/2/4;position:absolute;inset:0;z-index:0;background:#030610}
+#cosmic-gpu{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block}
+#star-canvas{z-index:1}
+.sky-title{z-index:2;left:50%;transform:translateX(-50%);text-align:center;top:23px;white-space:nowrap}
+.sky-title h2{font-weight:300;letter-spacing:9px;text-shadow:0 0 40px #88b8ff8a}
+.sky-title p{letter-spacing:3px}
+.sky-hint{z-index:3}
+.sky-controls{z-index:3;right:50%;transform:translateX(50%);bottom:40px;flex-wrap:wrap;justify-content:center;max-width:90%;width:max-content}
+.sector-rail,.observatory{grid-row:1;position:relative;z-index:3;align-self:start;max-height:calc(100% - 95px);border:1px solid #8aa8d73b;border-radius:12px;background:linear-gradient(145deg,#0c1528e8,#080d19c9);box-shadow:0 16px 50px #0005,inset 0 1px #ffffff0b;backdrop-filter:blur(15px);scrollbar-width:thin}
+.sector-rail{grid-column:1}.observatory{grid-column:3}
+.sector-btn{padding:10px 5px;border-radius:4px}
+.sector-btn.active{box-shadow:inset 2px 0 var(--c);background:linear-gradient(90deg,#33486b80,#10192b)}
+.result-btn{padding:10px 3px}.inspect-link{border-radius:5px}
+.cosmic-legend{color:#9db0cd;font-size:10px;line-height:1.6;margin:6px 0}
+#cosmic-breadcrumb{color:#dfc997;letter-spacing:1px;font:11px ui-monospace,monospace;margin-top:8px;max-width:65vw;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:900px){.universe-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(380px,55vh) auto;height:auto;min-height:0;padding:0;gap:6px}.sky{grid-area:1/1/2/3;position:relative;inset:auto}.sector-rail,.observatory{grid-row:2;max-height:300px;margin:5px;align-self:stretch}.sector-rail{grid-column:1}.observatory{grid-column:2}.universe-bottom{flex-wrap:wrap;gap:10px}.universe-note{margin-left:0}.sky-title h2{font-size:32px;letter-spacing:4px}.sky-title{top:12px}.sky-hint{font-size:9px}.sky-controls{bottom:34px}.universe:fullscreen .universe-grid{overflow:auto}.pack{grid-template-columns:1fr!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+
+/* One cinematic presentation; navigation is an optional overlay, not a render mode. */
+.universe-grid{height:clamp(680px,86vh,1100px)}
+.sector-rail,.observatory{display:none}
+.show-navigation .sector-rail,.show-navigation .observatory{display:flex;flex-direction:column}
+.show-navigation .observatory{display:block}
+.universe:fullscreen .universe-grid{height:auto}
+.sky-title{top:16px;opacity:.9}
+.sky-title h2{font-size:clamp(28px,3vw,50px)}
+.sky-title p{font-size:11px}
+.sky-controls{opacity:.78}
+.sky-controls:hover,.sky-controls:focus-within{opacity:1}
+#cosmic-gpu[hidden]{display:none}
+@media(max-width:900px){.universe-grid{height:auto;grid-template-rows:minmax(420px,65vh)}.show-navigation .universe-grid{grid-template-rows:minmax(420px,65vh) auto}.sector-rail,.observatory{max-height:320px}}
+
+/* Unified cinematic art direction: let the galaxy, not the HUD, own the frame. */
+.universe{border-color:#26334b;box-shadow:0 0 65px #161b4326}
+.universe-top,.universe-bottom{background:#080d18e8}
+.universe-top{min-height:45px;padding:8px 14px}
+.universe-actions button,.universe-actions a,.sky-controls button,.archive-jump{background:#0c1325b0;border-color:#62739136}
+.sky-title{top:25px;pointer-events:none;opacity:.84}
+.sky-title .overline{display:none}
+.sky-title h2{font-size:clamp(26px,2.65vw,42px);letter-spacing:.38em;font-weight:300;color:#e9e3d9;text-shadow:0 0 30px #8e99c951}
+.sky-title h2 span{color:inherit}
+.sky-title p{font-size:10px;letter-spacing:.2em;color:#a4b0c6}
+#cosmic-breadcrumb{color:#e5d2b2;letter-spacing:.1em;overflow:hidden;text-overflow:ellipsis}
+.sky-controls{opacity:.64}
+.sky-hint{opacity:.62;pointer-events:none}
+.sector-rail,.observatory{background:#080d1be6;border-color:#8195bd2d}
+#sky-tooltip{background:#090e1aeb;border:1px solid #8397b44a;box-shadow:0 8px 24px #0007}
+@media(max-width:900px){.sky-title{top:12px}.sky-title h2{letter-spacing:.22em}}
+
+/* Compact section transport and explicit article link; never auto-open the inspector. */
+#prev-sector,#next-sector{font-size:13px;min-width:38px;font-variant-numeric:tabular-nums}
+#cosmic-read{display:inline-block;pointer-events:auto;margin-top:7px;color:#e7c68d;text-decoration:none;font-size:12px;border-bottom:1px solid #e7c68d55;padding:2px 0}
+#cosmic-read[hidden]{display:none}
+#cosmic-read:hover,#cosmic-read:focus-visible{color:#fff3d9;border-color:#fff3d9}
+
+/* Stable cinematic map annotations. Independent of animated Canvas pixels. */
+#sector-labels{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+#sector-labels[hidden]{display:none}
+.sector-label{position:absolute;top:0;left:0;white-space:nowrap;padding:2px 4px;color:var(--sector-color);font:600 14px/1.3 system-ui,sans-serif;letter-spacing:.06em;text-shadow:0 1px 3px #030610,0 0 6px #030610,0 0 12px var(--sector-color);will-change:transform;transition:none}
+#sky-tooltip{z-index:5;max-width:min(310px,calc(100% - 20px));border:1px solid #7891bd48;border-radius:9px;padding:11px 13px;background:linear-gradient(145deg,#121c2ff5,#080e1cf5);box-shadow:0 8px 28px #0008;font-size:12px;color:#e4eaf6;line-height:1.45}
+#sky-tooltip .tip-title{font-size:13px;font-weight:600;overflow-wrap:anywhere}
+#sky-tooltip .tip-meta{color:#9fb1cc}
+@media(max-width:650px){.sector-label{font-size:11px;padding:2px 3px}}
+
+/* Full-viewport first screen; archive follows in ordinary document flow. */
+main{max-width:none;padding:0}
+.universe{width:100%;height:100vh;height:100dvh;margin:0;padding:0;border:0;border-radius:0;box-shadow:none}
+.universe-grid,.universe:fullscreen .universe-grid{position:absolute;inset:0;display:block;width:100%;height:100%;min-height:0;padding:0;overflow:hidden}
+.sky{position:absolute;inset:0;width:100%;height:100%}
+.universe-corner{position:absolute;top:16px;z-index:7;display:flex;gap:6px}
+.universe-left{left:16px}.universe-right{right:16px}
+.universe-corner button,.universe-corner a{display:grid;place-items:center;width:36px;height:36px;padding:0;font:18px/1 system-ui,sans-serif;color:#c4d1e7;background:#0c1325a0;border:1px solid #62739136;border-radius:7px;cursor:pointer;text-decoration:none}
+.universe-corner button[hidden]{display:none}
+.universe-corner button:hover,.universe-corner a:hover,.universe-corner button[aria-pressed="true"]{color:#fff;background:#203650;border-color:#75a5bd}
+.sky-title{top:18px}
+.sky-controls{bottom:48px}
+.sky-hint{left:16px;right:auto;bottom:14px;max-width:calc(100% - 130px);padding:0;background:none;display:flex;flex-wrap:wrap;gap:4px 12px}
+.archive-entry{position:absolute;right:16px;bottom:14px;z-index:7;opacity:.78}
+.archive-entry:hover,.archive-entry:focus-visible{opacity:1}
+.sector-rail,.observatory{position:absolute;top:64px;bottom:auto;max-height:calc(100% - 156px);margin:0}
+.sector-rail{left:16px;width:184px}.observatory{right:16px;width:250px}
+.archive-shell{max-width:1920px;margin:auto;padding:24px 22px 36px}
+.archive-shell header{padding:0 4px 10px}
+.archive-shell header .stats{display:flex;gap:12px 22px}
+.archive-stats{border:1px solid #26334b;border-radius:8px;margin-bottom:15px;flex-wrap:wrap}
+.archive-stats strong{font-size:22px}
+#star-canvas{touch-action:pan-y}
+.universe:fullscreen #star-canvas{touch-action:none}
+@media(max-width:900px){
+  .universe-corner{top:10px}.universe-left{left:10px}.universe-right{right:10px}
+  .sky-title{top:13px}
+  .sector-rail,.observatory{top:57px;max-height:calc(100% - 145px);width:calc(50% - 15px);max-width:250px}
+  .sector-rail{left:10px}.observatory{right:10px}
+  .archive-shell{padding:18px 14px 24px}
+  .archive-shell .topline{flex-wrap:wrap;gap:8px}
+  .sky-hint .desktop-hint{display:none}
+  .sky-hint{left:10px;bottom:12px}
+  .archive-entry{right:10px;bottom:10px}
+}
+@media(max-width:480px){
+  .sky-title{top:52px;max-width:90%}
+  .sky-title h2{font-size:26px}
+  .sky-controls{bottom:46px;max-width:calc(100% - 16px)}
+  .sky-controls button{padding:5px 7px;min-width:30px}
+  .archive-shell h1 em{display:block;margin:4px 0 0}
+  .archive-stats{gap:12px}
+  .archive-stats .universe-note{flex-basis:100%}
+}
