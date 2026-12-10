@@ -209,7 +209,9 @@
     }
   }
   function syncRotate(){rotateBtn.textContent=rotating?"Ⅱ 暂停":"▷ 旋转";rotateBtn.setAttribute("aria-pressed",String(rotating));}
-  function request(){dirty=true;if(!raf&&active&&!document.hidden)raf=requestAnimationFrame(frame);}
+  // All animation requests share a single pending callback.
+  function scheduleFrame(){if(!raf&&active&&!document.hidden)raf=requestAnimationFrame(frame);}
+  function request(){dirty=true;scheduleFrame();}
   function resize(){
     const rect=canvas.getBoundingClientRect();W=rect.width;H=rect.height;
     if(W<1||H<1)return;
@@ -217,9 +219,9 @@
     canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
     base=Math.min(W/1050,H/790);request();
   }
+  let cy=1,sy=0,cp=1,sp=0;
   function project(p){
     const x=p.x-pan.x,y=p.y-pan.y,z=p.z-pan.z;
-    const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
     const X=x*cy-z*sy,Z=x*sy+z*cy,Y=y*cp-Z*sp,D=y*sp+Z*cp;
     const perspective=1050/Math.max(100,1050+D);
     const s=base*zoom*perspective;
@@ -253,6 +255,8 @@
   }
   function draw(){
     if(!ctx||W<1||H<1)return;
+    // The camera orientation is constant throughout this draw.
+    cy=Math.cos(yaw);sy=Math.sin(yaw);cp=Math.cos(pitch);sp=Math.sin(pitch);
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
     const level=sceneLevel(),isOverview=level==="overview",isDomain=level==="domain",isObject=level==="object";
     const c=project({x:0,y:0,z:0});
@@ -266,7 +270,7 @@
         const coreR=Math.max(8,57*c.s);
         ctx.save();ctx.globalCompositeOperation="screen";
         // Broad, overlapping ellipsoidal light envelopes; no opaque disk.
-        ctx.translate(c.x,c.y);ctx.scale(1,Math.max(.32,Math.sin(pitch)));
+        ctx.translate(c.x,c.y);ctx.scale(1,Math.max(.32,sp));
         glow(0,0,coreR*4.0,"#8174b7",.18);
         glow(0,0,coreR*2.7,"#c98d59",.40);
         glow(0,0,coreR*1.35,"#ffe1ab",.58);
@@ -287,10 +291,11 @@
       const reveal=reduced?1:clamp(1-distance/180,0,1)*clamp((zoom-1.15)/.85,0,1);
       if(reveal>.01)window.CosmosScenery.draw(ctx,models,domains,project,{W,H,clock,selectedDomain,opacity:reveal*.38*focusBlend});
     }
-    const objs=all.map(item=>({item,...project(item.p)})).sort((a,b)=>b.z-a.z);
+    const objs=all.map(item=>({item,...project(item.p)}))
+      .filter(q=>!(q.x<-20||q.x>W+20||q.y<-20||q.y>H+20))
+      .sort((a,b)=>b.z-a.z);
     screenNodes=[];
     for(const q of objs){
-      if(q.x<-20||q.x>W+20||q.y<-20||q.y>H+20)continue;
       const it=q.item,focus=selectedDomain===it.domain,found=!!query&&matches.has(it),current=it===selected;
       const dim=(selectedDomain&&!focus)||(query&&!found)||(isObject&&!current);
       const bright=current||found||(!isObject&&it.featured&&!dim);
@@ -342,7 +347,7 @@
     if(rotating&&!touring){if(!pointer&&!hover)yaw+=dt*.018;clock+=dt;dirty=true;}
     if(moving){const f=reduced?1:1-Math.exp(-dt*4.5);zoom=lerp(zoom,zoomTarget,f);pan.x=lerp(pan.x,target.x,f);pan.y=lerp(pan.y,target.y,f);pan.z=lerp(pan.z,target.z,f);dirty=true;}
     if(dirty){draw();dirty=false;}
-    if(rotating||moving||touring||warp>.002)raf=requestAnimationFrame(frame);else last=0;
+    if(rotating||moving||touring||warp>.002)scheduleFrame();else if(!raf)last=0;
   }
   function create(tag,cls,text){const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el;}
   function link(text,href){const a=create("a","inspect-link",text);a.href=href;if(/^https?:\/\//i.test(href)){a.target="_blank";a.rel="noopener noreferrer";}return a;}
