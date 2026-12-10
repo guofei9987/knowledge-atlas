@@ -95,13 +95,80 @@
   });
   const gpu=window.CosmosGPU?.($("cosmic-gpu"));gpu?.setDomains(domains);
   const models=window.CosmosScenery?.build(domains);
-  let touring=false,tourTime=0,warp=0,chapterHits=[];
-  const TOUR_OVERVIEW=5,TOUR_SECTOR=7;
+  let touring=false,tourTime=0,warp=0,chapterHits=[],flight=null,focusBlend=1;
+  const TOUR_OVERVIEW=5,TOUR_SECTOR=7,TOUR_OUT=1.5,TOUR_TRAVEL=2,TOUR_IN=1.5;
+  const tourEase=t=>{t=clamp(t,0,1);return t*t*t*(t*(t*6-15)+10);};
+  const tourPoint=(a,b,t)=>({x:lerp(a.x,b.x,t),y:lerp(a.y,b.y,t),z:lerp(a.z,b.z,t)});
+  const tourOrigin={x:0,y:0,z:0};
+  const tourCaption=$("cosmic-breadcrumb");
+  const gpuCanvas=$("cosmic-gpu");
+  function flightStyle(blend){
+    focusBlend=blend;
+    tourCaption.style.opacity=String(blend);
+    // The shared GPU shader has discrete focus modes. Dip its opacity at
+    // the wide-angle handoff, while the real catalogue stars stay visible.
+    gpuCanvas.style.opacity=String(.35+.65*blend);
+  }
+  function clearFlightStyle(){
+    focusBlend=1;tourCaption.style.opacity="";gpuCanvas.style.opacity="";
+  }
+  function setTourCamera(p,z,a,b){
+    pan={...p};target={...p};zoom=zoomTarget=z;yaw=a;pitch=b;dirty=true;
+  }
+  function beginFlight(next){
+    if(reduced){
+      if(next)selectDomain(next);else overview();
+      rotating=false;syncRotate();tourTime=0;return;
+    }
+    const from={...pan},to=next?{...next.center}:{...tourOrigin};
+    const wide=Math.min(zoom,1.15);
+    flight={next,from,to,fromZoom:zoom,wide,fromYaw:yaw,fromPitch:pitch,
+      endYaw:yaw+.24,endPitch:clamp(.83+.06*Math.sin((next?.i??domains.length)*1.7),.65,1),
+      time:0,handedOff:false};
+    rotating=false;syncRotate();warp=0;hover=null;tip.style.display="none";
+    target={...pan};zoomTarget=zoom;
+  }
+  function advanceFlight(dt){
+    const f=flight;f.time=Math.min(TOUR_OUT+TOUR_TRAVEL+TOUR_IN,f.time+dt);
+    const t=f.time,turn=tourEase(t/(TOUR_OUT+TOUR_TRAVEL+TOUR_IN));
+    let p,z,blend;
+    if(t<TOUR_OUT){
+      const u=tourEase(t/TOUR_OUT);
+      p=f.from;z=lerp(f.fromZoom,f.wide,u);blend=1-u;
+    }else if(t<TOUR_OUT+TOUR_TRAVEL){
+      const u=tourEase((t-TOUR_OUT)/TOUR_TRAVEL);
+      p=tourPoint(f.from,f.to,u);z=f.wide;blend=0;
+    }else{
+      const u=tourEase((t-TOUR_OUT-TOUR_TRAVEL)/TOUR_IN);
+      p=f.to;z=lerp(f.wide,f.next?2.7:1,u);blend=u;
+    }
+    // Switch semantic focus only at the end of the wide-angle transit.
+    if(!f.handedOff&&t>=TOUR_OUT+TOUR_TRAVEL){
+      f.handedOff=true;
+      if(f.next)selectDomain(f.next);else overview();
+      warp=0;
+    }
+    setTourCamera(p,z,lerp(f.fromYaw,f.endYaw,turn),lerp(f.fromPitch,f.endPitch,turn));
+    flightStyle(blend);
+    if(t>=TOUR_OUT+TOUR_TRAVEL+TOUR_IN){
+      flight=null;tourTime=0;clearFlightStyle();
+    }
+  }
   const universe=$("universe"),tourControl=$("cosmic-tour"),navControl=$("cosmic-nav");
   function showNav(v){universe.classList.toggle("show-navigation",v);navControl.setAttribute("aria-pressed",String(v));navControl.setAttribute("aria-label",v?"收起知识导航":"打开知识导航");navControl.title=v?"收起知识导航":"打开知识导航";}
   navControl.addEventListener("click",()=>{const open=!universe.classList.contains("show-navigation");if(open)stopTour();showNav(open);request();});
-  function stopTour(){touring=false;tourControl.setAttribute("aria-pressed","false");tourControl.textContent="▷ 星际巡航";}
-  tourControl.addEventListener("click",()=>{if(touring){stopTour();request();return;}showNav(false);touring=true;tourTime=0;overview();rotating=!reduced;syncRotate();tourControl.textContent="Ⅱ 停止巡航";tourControl.setAttribute("aria-pressed","true");request();});
+  function stopTour(){
+    if(flight){flight=null;target={...pan};zoomTarget=zoom;clearFlightStyle();}
+    touring=false;tourTime=0;tourControl.setAttribute("aria-pressed","false");tourControl.textContent="▷ 星际巡航";request();
+  }
+  tourControl.addEventListener("click",()=>{
+    if(touring){stopTour();return;}
+    showNav(false);touring=true;tourTime=0;
+    rotating=false;syncRotate();
+    if(selectedDomain||selected||Math.abs(zoom-1)>.02||Math.hypot(pan.x,pan.y,pan.z)>.15)beginFlight(null);
+    else{overview();target={...pan};zoomTarget=zoom;}
+    tourControl.textContent="Ⅱ 停止巡航";tourControl.setAttribute("aria-pressed","true");request();
+  });
   function stepSector(delta){
     if(!domains.length)return;
     stopTour();hover=null;tip.style.display="none";
@@ -190,7 +257,7 @@
     const level=sceneLevel(),isOverview=level==="overview",isDomain=level==="domain",isObject=level==="object";
     const c=project({x:0,y:0,z:0});
     const focus=selectedDomain?selectedDomain.i:-1;
-    const gpuOK=gpu?.draw({W,H,time:clock,yaw,pitch,zoom,warp,pan,base,core:c,focus,objectFocus:isObject,tint:selectedDomain?.color||"#829bd9"});
+    const gpuOK=gpu?.draw({W,H,time:clock,yaw,pitch,zoom,warp,pan,base,core:c,focus:flight&&focusBlend<.05?-1:focus,objectFocus:isObject,tint:selectedDomain?.color||"#829bd9"});
     if(!gpuOK){
       ctx.fillStyle="#030610";ctx.fillRect(0,0,W,H);
       glow(W*.3,H*.27,Math.max(W,H)*.66,"#24234b",.19);glow(W*.72,H*.65,Math.max(W,H)*.65,"#133858",.16);
@@ -211,14 +278,14 @@
     // Continuous soft light instead of outlined orbits / guide lines.
     ctx.save();ctx.globalCompositeOperation="screen";
     if(!isObject)for(const d of domains){
-      const q=project(d.center);glow(q.x,q.y,Math.max(8,d.radius*q.s*2.3),d.color,isOverview?.075:d===selectedDomain?.16:.04);
+      const q=project(d.center);glow(q.x,q.y,Math.max(8,d.radius*q.s*2.3),d.color,lerp(.075,isOverview?.075:d===selectedDomain?.16:.04,focusBlend));
     }
     ctx.restore();
     // A landmark is a reveal, not a permanent prop. Render precisely one after arriving.
     if(isDomain&&models){
       const distance=Math.hypot(pan.x-target.x,pan.y-target.y,pan.z-target.z);
       const reveal=reduced?1:clamp(1-distance/180,0,1)*clamp((zoom-1.15)/.85,0,1);
-      if(reveal>.01)window.CosmosScenery.draw(ctx,models,domains,project,{W,H,clock,selectedDomain,opacity:reveal*.38});
+      if(reveal>.01)window.CosmosScenery.draw(ctx,models,domains,project,{W,H,clock,selectedDomain,opacity:reveal*.38*focusBlend});
     }
     const objs=all.map(item=>({item,...project(item.p)})).sort((a,b)=>b.z-a.z);
     screenNodes=[];
@@ -228,7 +295,8 @@
       const dim=(selectedDomain&&!focus)||(query&&!found)||(isObject&&!current);
       const bright=current||found||(!isObject&&it.featured&&!dim);
       const r=current?clamp(6*q.s,5,12):clamp((it.featured?2.4:it.major?1.45:it.size*.72)*q.s*(found?1.6:1),.45,isOverview?2.5:4.6);
-      const alpha=dim?(isObject?.035:query?.045:.075):current?1:found?.98:it.featured?.78:isOverview?.34:.64;
+      const focusedAlpha=dim?(isObject?.035:query?.045:.075):current?1:found?.98:it.featured?.78:isOverview?.34:.64;
+       const alpha=lerp(it.featured?.78:.34,focusedAlpha,focusBlend);
       star(q.x,q.y,r,current||it.featured?"#ffd995":it.domain.color,alpha,bright);
       if(current){
         glow(q.x,q.y,r*9,"#f4c78a",.34);
@@ -250,6 +318,7 @@
       screenDomains.push({domain:d,...q,r:rr+3,clusterR:Math.max(12,d.radius*q.s*.80),label:null});
     }
     layoutSectorLabels(isOverview);
+     labelLayer.style.opacity=String(flight&&isOverview?focusBlend:1);
     // Related knowledge remains available in the inspector.
     if(isObject)chapterSystem();else chapterHits=[];
   }
@@ -257,18 +326,20 @@
     raf=0;if(!active||document.hidden)return;
     const elapsed=last?Math.max(0,(ts-last)/1000):0;const dt=Math.min(.05,elapsed);last=ts;
     if(touring){
-      tourTime+=elapsed;
-      if(tourTime>=(selectedDomain?TOUR_SECTOR:TOUR_OVERVIEW)){
-        tourTime=0;
-        if(!selectedDomain)selectDomain(domains[0]);
-        else if(selectedDomain.i===domains.length-1){overview();rotating=!reduced;syncRotate();}
-        else selectDomain(domains[selectedDomain.i+1]);
+      if(flight)advanceFlight(dt);
+      else{
+        tourTime+=elapsed;
+        if(tourTime>=(selectedDomain?TOUR_SECTOR:TOUR_OVERVIEW)){
+          tourTime=0;
+          const next=!selectedDomain?domains[0]:selectedDomain.i===domains.length-1?null:domains[selectedDomain.i+1];
+          beginFlight(next);
+        }else if(!reduced){yaw+=dt*(selectedDomain?.022:.018);dirty=true;}
       }
-      if(!reduced&&!rotating){clock+=dt*.8;yaw+=dt*.036;dirty=true;}
+      if(!reduced){clock+=dt*.8;dirty=true;}
     }
     if(warp>.002){warp*=Math.exp(-dt*3);dirty=true;}else warp=0;
-    const moving=Math.abs(zoom-zoomTarget)>.001||Math.abs(pan.x-target.x)+Math.abs(pan.y-target.y)+Math.abs(pan.z-target.z)>.15;
-    if(rotating){if(!pointer&&!hover)yaw+=dt*.018;clock+=dt;dirty=true;}
+    const moving=!flight&&(Math.abs(zoom-zoomTarget)>.001||Math.abs(pan.x-target.x)+Math.abs(pan.y-target.y)+Math.abs(pan.z-target.z)>.15);
+    if(rotating&&!touring){if(!pointer&&!hover)yaw+=dt*.018;clock+=dt;dirty=true;}
     if(moving){const f=reduced?1:1-Math.exp(-dt*4.5);zoom=lerp(zoom,zoomTarget,f);pan.x=lerp(pan.x,target.x,f);pan.y=lerp(pan.y,target.y,f);pan.z=lerp(pan.z,target.z,f);dirty=true;}
     if(dirty){draw();dirty=false;}
     if(rotating||moving||touring||warp>.002)raf=requestAnimationFrame(frame);else last=0;
