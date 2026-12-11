@@ -1,4 +1,5 @@
 /* Procedural world-space scenery. Each object is decorative, never a catalogue node.
+   Model and world coordinates share the same right-handed Y-up convention.
    Paths and spheres are projected using the same camera as the actual knowledge stars. */
 (function(){
 "use strict";
@@ -81,9 +82,9 @@ const a=clock*.095+d.seedIndex*.67,b=Math.sin(d.seedIndex*2.37)*.66;
 const ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
 const p=(v)=>{const x=v[0]*ca-v[2]*sa,z=v[0]*sa+v[2]*ca;return project({x:d.center.x+x,y:d.center.y+(v[1]*cb-z*sb),z:d.center.z+(v[1]*sb+z*cb)});};
 ctx.save();ctx.lineJoin="round";ctx.lineCap="round";
-const projectedFaces=m.faces.map(f=>{const v=f.points.map(p);return {f,v,depth:v.reduce((s,x)=>s+x.z,0)/v.length};}).sort((a,b)=>b.depth-a.depth);
+const projectedFaces=m.faces.map(f=>{const v=f.points.map(p);return {f,v,depth:v.reduce((s,x)=>s+x.depth,0)/v.length};}).sort((a,b)=>b.depth-a.depth);
 for(const {f,v} of projectedFaces){ctx.globalAlpha=fade*f.alpha;ctx.fillStyle=f.color;ctx.beginPath();v.forEach((x,i)=>i?ctx.lineTo(x.x,x.y):ctx.moveTo(x.x,x.y));ctx.closePath();ctx.fill();}
-for(const o of m.balls.map(o=>({...o,q:p(o.p)})).sort((a,b)=>b.q.z-a.q.z))sphere(ctx,o.q.x,o.q.y,Math.max(1,o.r*o.q.s),o.color,fade*o.alpha,o.hot);
+for(const o of m.balls.map(o=>({...o,q:p(o.p)})).sort((a,b)=>b.q.depth-a.q.depth))sphere(ctx,o.q.x,o.q.y,Math.max(1,o.r*o.q.s),o.color,fade*o.alpha,o.hot);
 ctx.globalCompositeOperation="screen";
 for(const l of m.paths){const v=l.points.map(p);ctx.beginPath();v.forEach((x,i)=>i?ctx.lineTo(x.x,x.y):ctx.moveTo(x.x,x.y));const width=Math.max(.65,Math.min(3.2,l.width*q.s*1.25));ctx.globalAlpha=fade*l.alpha*.18;ctx.strokeStyle=l.color;ctx.lineWidth=width*4.5;ctx.stroke();ctx.globalAlpha=fade*l.alpha;ctx.lineWidth=width;ctx.stroke();}
 ctx.restore();
