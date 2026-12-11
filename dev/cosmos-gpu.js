@@ -1,4 +1,5 @@
 /* GPU procedural deep field. No CDN, textures, tracking or network dependency.
+   World positions are right-handed Y-up; the CPU supplies the view matrix and projection parameters.
    Real knowledge objects remain in the interactive canvas. */
 (function(){
 "use strict";
@@ -55,11 +56,11 @@ const fragment=[
 ].join("\n");
 const particleVertex=[
 "precision highp float;attribute vec3 position;attribute vec3 tint;attribute float sector;attribute float size;",
-"uniform vec2 viewport;uniform vec3 pan;uniform float yaw,pitch,zoom,base,pixelRatio,focus,focusBlend,time,objectFocus;",
+"uniform vec2 viewport;uniform vec3 pan;uniform mat3 viewRotation;uniform vec4 projection;uniform float zoom,base,pixelRatio,focus,focusBlend,time,objectFocus;",
 "varying mediump vec3 color;varying mediump float opacity;",
-"void main(){vec3 p=position-pan;float cy=cos(yaw),sy=sin(yaw),cp=cos(pitch),sp=sin(pitch);",
-"float X=p.x*cy-p.z*sy,Z=p.x*sy+p.z*cy,Y=p.y*cp-Z*sp,D=p.y*sp+Z*cp;",
-"float s=base*zoom*1050./max(100.,1050.+D);vec2 pos=vec2(X*s+viewport.x*.5,Y*s+viewport.y*.51);",
+"void main(){vec3 view=viewRotation*(position-pan);float depth=-view.z;",
+"float s=base*zoom*projection.x/max(projection.y,projection.x+depth);",
+"vec2 pos=viewport*projection.zw+vec2(view.x,-view.y)*s;",
 "gl_Position=vec4(pos.x/viewport.x*2.-1.,1.-pos.y/viewport.y*2.,0.,1.);",
 "gl_PointSize=clamp(size*s*pixelRatio,.6,2.8);",
 "color=tint;",
@@ -78,7 +79,7 @@ buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_
 uniforms=Object.fromEntries(["resolution","time","yaw","pitch","warp","focusBlend","core","tint","objectFocus"].map(n=>[n,gl.getUniformLocation(program,n)]));
 particleProgram=gl.createProgram();gl.attachShader(particleProgram,compile(gl.VERTEX_SHADER,particleVertex));gl.attachShader(particleProgram,compile(gl.FRAGMENT_SHADER,particleFragment));gl.linkProgram(particleProgram);if(!gl.getProgramParameter(particleProgram,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(particleProgram));
 particleBuffer=gl.createBuffer();
-particleUniforms=Object.fromEntries(["viewport","pan","yaw","pitch","zoom","base","pixelRatio","focus","focusBlend","time","objectFocus"].map(n=>[n,gl.getUniformLocation(particleProgram,n)]));
+particleUniforms=Object.fromEntries(["viewport","pan","viewRotation","projection","zoom","base","pixelRatio","focus","focusBlend","time","objectFocus"].map(n=>[n,gl.getUniformLocation(particleProgram,n)]));
 particleAttribs=["position","tint","sector","size"].map((n,i)=>({loc:gl.getAttribLocation(particleProgram,n),size:[3,3,1,1][i],offset:[0,12,24,28][i]}));
 }catch(e){console.warn("Cosmos: Canvas fallback",e);canvas.hidden=true;return null;}
 canvas.addEventListener("webglcontextlost",e=>{e.preventDefault();dead=true;canvas.hidden=true;window.dispatchEvent(new Event("cosmos-gpu-lost"));});
@@ -92,14 +93,14 @@ const d=domains[i%domains.length],j=d.i,r=d.radius*Math.pow(rnd(),.72)*1.12,a=rn
 const tangent=j%3*TAU/3+Math.hypot(d.center.x,d.center.z)*.009+.8;
 const u=r*Math.cos(a),v=r*.55*Math.sin(a),x=u*Math.cos(tangent)-v*Math.sin(tangent),z=u*Math.sin(tangent)+v*Math.cos(tangent),y=(rnd()-.5)*r*.46;
 const hex=d.color;const rgb=[1,3,5].map(k=>parseInt(hex.slice(k,k+2),16)/255);
-data.push(d.center.x+x,d.center.y+y,d.center.z+z,...rgb,j,.45+rnd()*1.45);
+data.push(d.center.x+x,d.center.y-y,d.center.z-z,...rgb,j,.45+rnd()*1.45);
 }
 for(let i=0;i<22000;i++){
 const r=10+Math.pow(rnd(),1.15)*473;
 const arm=Math.floor(rnd()*3),angle=arm*TAU/3+r*.009+(rnd()+rnd()+rnd()-1.5)*(.40+.36*r/480);
 const x=Math.cos(angle)*r,z=Math.sin(angle)*r,y=(rnd()-.5)*(20+r*.115);
 const warm=Math.exp(-r/125);
-data.push(x,y,z,.60+.40*warm,.65+.19*warm,.98-.50*warm,-1,.48+rnd()*1.28);
+data.push(x,-y,-z,.60+.40*warm,.65+.19*warm,.98-.50*warm,-1,.48+rnd()*1.28);
 }
 // Stellar nursery: centrally concentrated, thick inner bulge, no shell.
 for(let i=0;i<18000;i++){
@@ -110,7 +111,7 @@ for(let i=0;i<18000;i++){
   const y=(rnd()+rnd()+rnd()-1.5)*thickness;
   const warm=Math.exp(-r/100);
   const pale=rnd();
-  data.push(r*Math.cos(a),y,r*Math.sin(a),
+  data.push(r*Math.cos(a),-y,-r*Math.sin(a),
     .91+.09*pale,.65+.25*warm+.08*pale,.40+.34*warm+.16*pale,-2,
     .38+rnd()*1.05+(rnd()>.992?.70:0));
 }
@@ -120,7 +121,8 @@ if(particleCount){
 gl.disableVertexAttribArray(a);gl.useProgram(particleProgram);gl.bindBuffer(gl.ARRAY_BUFFER,particleBuffer);
 for(const p of particleAttribs){gl.enableVertexAttribArray(p.loc);gl.vertexAttribPointer(p.loc,p.size,gl.FLOAT,false,32,p.offset);}
 gl.uniform2f(particleUniforms.viewport,s.W,s.H);gl.uniform3f(particleUniforms.pan,s.pan.x,s.pan.y,s.pan.z);
-for(const n of ["yaw","pitch","zoom","base","focus","focusBlend","time","objectFocus"])gl.uniform1f(particleUniforms[n],Number(s[n]));gl.uniform1f(particleUniforms.pixelRatio,w/s.W);
+gl.uniformMatrix3fv(particleUniforms.viewRotation,false,s.viewRotation);gl.uniform4fv(particleUniforms.projection,s.projection);
+for(const n of ["zoom","base","focus","focusBlend","time","objectFocus"])gl.uniform1f(particleUniforms[n],Number(s[n]));gl.uniform1f(particleUniforms.pixelRatio,w/s.W);
 gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.drawArrays(gl.POINTS,0,particleCount);gl.disable(gl.BLEND);
 for(const p of particleAttribs)gl.disableVertexAttribArray(p.loc);
 }return true;}};
