@@ -416,6 +416,7 @@ html{scroll-behavior:auto}
       camera:[{...target},zoomTarget,yaw,pitch],domain:null,blend:0};
     hover=null;tip.style.display="none";warp=0;rotating=false;syncRotate();
     universe.classList.add("ambient");
+    if(!document.fullscreenElement)universe.scrollIntoView({block:"start"});
     ambientBtn.textContent="退出背景";
     ambientBtn.setAttribute("aria-pressed","true");
     wakeAmbient();request();
