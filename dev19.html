@@ -349,7 +349,7 @@ html{scroll-behavior:auto}
   const ROAM={button:$("cosmic-roam"),name:"漫游",overview:25,sector:41,flightRate:.5,spin:.3};
   const LABELS={start:10,spread:8,fade:30,end:33};
   const showingTitles=t=>t>=LABELS.start&&t<LABELS.end;
-  let touring=null,tourTime=0,nextSector=0,roamLabels=null,idleTimer;
+  let touring=null,tourTime=0,nextSector=0,roamGroup=null,idleTimer;
   let warp=0,chapterHits=[],flight=null,focusBlend=1;
   const TOUR_OUT=1.5,TOUR_TRAVEL=2,TOUR_IN=1.5;
   const tourEase=t=>{t=clamp(t,0,1);return t*t*t*(t*(t*6-15)+10);};
@@ -372,7 +372,7 @@ html{scroll-behavior:auto}
     pan={...p};target={...p};zoom=zoomTarget=z;yaw=a;pitch=b;dirty=true;
   }
   function beginFlight(next){
-    roamLabels=null;
+    roamGroup=null;
     if(reduced){
       if(next)selectDomain(next);else overview();
       rotating=false;syncRotate();tourTime=0;clearFlightStyle();return;
@@ -426,7 +426,7 @@ html{scroll-behavior:auto}
     if(!touring)return;
     touring.button.textContent=touring.label;
     touring.button.setAttribute("aria-pressed","false");
-    touring=null;tourTime=0;roamLabels=null;
+    touring=null;tourTime=0;roamGroup=null;
     clearTimeout(idleTimer);
     universe.classList.remove("quiet","roaming");
     tourCaption.style.opacity="";
@@ -494,7 +494,7 @@ html{scroll-behavior:auto}
   function request(){dirty=true;scheduleFrame();}
   function resize(){
     const rect=canvas.getBoundingClientRect();
-    if(W!==rect.width||H!==rect.height)roamLabels=null;
+    if(roamGroup&&(W!==rect.width||H!==rect.height))roamGroup.layout=null;
     W=rect.width;H=rect.height;
     if(W<1||H<1)return;
     dpr=Math.min(window.devicePixelRatio||1,2);
@@ -555,27 +555,32 @@ html{scroll-behavior:auto}
     // Edge and pairwise clearance in CSS pixels, also used for gentle collision fades.
     const clearance=b=>Math.min(b.x,W-b.x-b.w,b.y-58,H-b.y-(W<=480?125:96),
       ...boxes.map(r=>Math.max(Math.abs(r.y-b.y)-size,b.x-r.x-r.w,r.x-b.x-b.w)));
-    if(!roamLabels){
-      const limit=clamp(Math.round(W/300),3,8);
+    const limit=clamp(Math.round(W/300),3,8);
+    if(!roamGroup){
       const pool=selectedDomain.items.map(item=>({item,key:Math.random()})).sort((a,b)=>a.key-b.key);
       const gold=pool.filter(p=>p.item.featured),plain=pool.filter(p=>!p.item.featured);
       const first=gold.splice(0,Math.round(limit*.6));
-      roamLabels=[];
-      for(const {item} of [...first,...plain,...gold]){
+      roamGroup={order:[...first,...plain,...gold],layout:null};
+    }
+    // Resizing (including fullscreen) reflows the same sample order.
+    if(!roamGroup.layout){
+      const labels=[];
+      for(const {item} of roamGroup.order){
         const title=item.title.replace(/^🔥\s*/u,"");
-        if(!title||roamLabels.some(l=>l.title===title))continue;
+        if(!title||labels.some(l=>l.title===title))continue;
         const l={item,title,w:ctx.measureText(title).width,left:project(item.p).x<W/2};
         if(clearance(position(l))<18)l.left=!l.left;
         if(clearance(position(l))<18)continue;
-        boxes.push(position(l));roamLabels.push(l);
-        if(roamLabels.length===limit)break;
+        boxes.push(position(l));labels.push(l);
+        if(labels.length===limit)break;
       }
+      roamGroup.layout=labels;
       boxes.length=0;
     }
     ctx.shadowColor="#020617";ctx.shadowBlur=5;ctx.lineWidth=3;ctx.lineJoin="round";
     const fade=1-tourEase((tourTime-LABELS.fade)/(LABELS.end-LABELS.fade));
-    for(const [i,l] of roamLabels.entries()){
-      const b=position(l),start=LABELS.start+LABELS.spread*i/Math.max(1,roamLabels.length-1);
+    for(const [i,l] of roamGroup.layout.entries()){
+      const b=position(l),start=LABELS.start+LABELS.spread*i/Math.max(1,roamGroup.layout.length-1);
       const opacity=reduced?1:tourEase((tourTime-start)/1.6)*fade;
       ctx.globalAlpha=opacity*clamp(clearance(b)/10,0,1);
       boxes.push(b);
