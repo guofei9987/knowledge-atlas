@@ -273,9 +273,8 @@ html{scroll-behavior:auto}
     return d;
   });
   const all=domains.flatMap(d=>d.items),featured=all.filter(x=>x.featured);
-  const domainCount=domains.length+" 个领域",itemCount=all.length.toLocaleString("en-US");
   $("sector-count").textContent="知识领域 · "+domains.length;
-  $("cosmos-count").textContent=itemCount;
+  $("cosmos-count").textContent=all.length.toLocaleString("en-US");
   $("cosmos-featured").textContent=featured.length;
   let seed=47329;
   const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
@@ -345,8 +344,9 @@ html{scroll-behavior:auto}
   const gpu=window.CosmosGPU?.($("cosmic-gpu"));gpu?.setDomains(domains);
   const models=window.CosmosScenery?.build(domains);
   // Both routes use one flight, selection and playback clock. Times are in seconds.
+  const ROTATION={overview:.036,sector:.044}; // radians per second
   const TOUR={button:$("cosmic-tour"),name:"巡航",overview:5,sector:7,flightRate:1,spin:1};
-  const ROAM={button:$("cosmic-roam"),name:"漫游",overview:25,sector:41,flightRate:.5,spin:.3};
+  const ROAM={button:$("cosmic-roam"),name:"漫游",overview:25,sector:41,flightRate:.5,spin:.45};
   const LABELS={start:10,spread:8,fade:30,end:33};
   const showingTitles=t=>t>=LABELS.start&&t<LABELS.end;
   let touring=null,tourTime=0,nextSector=0,roamGroup=null,idleTimer;
@@ -356,9 +356,10 @@ html{scroll-behavior:auto}
   const tourPoint=(a,b,t)=>({x:lerp(a.x,b.x,t),y:lerp(a.y,b.y,t),z:lerp(a.z,b.z,t)});
   const tourOrigin={x:0,y:0,z:0};
   const tourCaption=$("sky-title");
-  function setHeading(title,subtitle,article=false){
+  function setHeading(title,subtitle="",article=false){
     $("sky-heading").textContent=title;
-    $("cosmic-breadcrumb").textContent=subtitle;
+    const caption=$("cosmic-breadcrumb");
+    caption.hidden=!subtitle;caption.textContent=subtitle;
     tourCaption.classList.toggle("article-title",article);
   }
   function flightStyle(blend){
@@ -692,7 +693,7 @@ html{scroll-behavior:auto}
           tourTime=0;
           beginFlight(home?null:domains[nextSector++]);
         }else{
-          if(!reduced)yaw+=dt*(selectedDomain?.022:.018)*touring.spin;
+          if(!reduced)yaw+=dt*(selectedDomain?ROTATION.sector:ROTATION.overview)*touring.spin;
           if(touring===ROAM){
             const remaining=LABELS.start-tourTime;
             if(remaining>=0||tourCaption.style.opacity!=="0")
@@ -705,7 +706,7 @@ html{scroll-behavior:auto}
     }
     if(warp>.002){warp*=Math.exp(-dt*3);dirty=true;}else warp=0;
     const moving=!flight&&(Math.abs(zoom-zoomTarget)>.001||Math.abs(pan.x-target.x)+Math.abs(pan.y-target.y)+Math.abs(pan.z-target.z)>.15);
-    if(rotating&&!touring){if(!pointer&&!hover)yaw+=dt*.018;clock+=dt;dirty=true;}
+    if(rotating&&!touring){if(!pointer&&!hover)yaw+=dt*ROTATION.overview;clock+=dt;dirty=true;}
     if(moving){const f=reduced?1:1-Math.exp(-dt*4.5);zoom=lerp(zoom,zoomTarget,f);pan.x=lerp(pan.x,target.x,f);pan.y=lerp(pan.y,target.y,f);pan.z=lerp(pan.z,target.z,f);dirty=true;}
     if(dirty){draw();dirty=false;}
     if(rotating||moving||touring||warp>.002)scheduleFrame();else if(!raf)last=0;
@@ -727,12 +728,12 @@ html{scroll-behavior:auto}
     if(moveCamera){rotating=false;syncRotate();target={...d.center};zoomTarget=CAMERA.sector;warp=reduced?0:.52;}
     highlightDomain(d);
     addOverline("SECTOR "+String(d.i+1).padStart(2,"0"),d.color);details.append(create("h2","",d.name));
-    addStat(d.items.length,"知识条目");details.append(create("p","cosmic-legend",d.theme.join(" / ")));
+    addStat(d.items.length,"知识条目");
     details.append(link("查看完整领域目录 ↘","#"+d.id));
     const important=d.items.filter(x=>x.featured||x.major);const list=important.length?important:d.items.slice(0,8);
     addOverline(important.length?"FEATURED OBJECTS":"CATALOGUE SAMPLE",d.color);
     for(const it of list.slice(0,12))details.append(result(it));
-    setHeading(d.short,d.theme[0]);request();
+    setHeading(d.short);request();
   }
   function selectItem(item){
     resetInspector(item);
@@ -753,7 +754,7 @@ html{scroll-behavior:auto}
     addStat(all.length,"已编目对象");
     addOverline("CURATED CONSTELLATIONS","#ffd48e");
     for(const it of featured.slice(0,8))details.append(result(it));
-    setHeading("万象星海",domainCount+" · "+itemCount+" 个知识条目");request();
+    setHeading("万象星海");request();
   }
   for(const d of domains){
     const b=create("button","sector-btn");b.type="button";b.dataset.sector=d.id;b.style.setProperty("--c",d.color);
