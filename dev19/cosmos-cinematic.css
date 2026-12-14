@@ -19,7 +19,13 @@ main{max-width:none;padding:0}
 .sky-title h2{overflow:hidden;text-overflow:ellipsis;padding-left:.38em;font-size:clamp(26px,2.65vw,42px);letter-spacing:.38em;font-weight:300;color:#e9e3d9;text-shadow:0 0 30px #8e99c951}
 .sky-title.article-title h2{font-size:clamp(18px,2vw,30px);letter-spacing:.04em;padding-left:0}
 #cosmic-breadcrumb{font-size:clamp(11px,.85vw,14px);color:#e5d2b2;letter-spacing:.1em;margin-top:8px;overflow:hidden;text-overflow:ellipsis}
-.sky-signature{position:absolute;z-index:2;left:24px;bottom:22px;pointer-events:none;letter-spacing:.12em;font-size:clamp(13px,1vw,16px);color:rgb(226 236 255 / 60%);text-shadow:0 1px 5px #020617}
+.sky-signature{
+  position:absolute;z-index:2;left:clamp(24px,2vw,44px);bottom:21px;pointer-events:none;
+  font:italic 400 clamp(26px,2vw,36px)/1.1 Baskerville,Georgia,"Times New Roman",serif;
+  white-space:nowrap;letter-spacing:.01em;color:#e6e9f2;text-shadow:0 1px 5px #020617,0 0 18px #9cbaff36
+}
+.signature-dot{font-style:normal;color:#ffda94;text-shadow:0 0 6px #ffc065aa}
+.signature-tld{font-style:normal;color:#b6c6df}
 #view-status:not(:empty){position:absolute;z-index:3;top:64px;right:16px;max-width:70%;padding:8px 12px;background:#080d1be6;color:#fff}
 #cosmic-read{display:inline-block;pointer-events:auto;margin-top:7px;color:#e7c68d;text-decoration:none;font-size:12px;border-bottom:1px solid #e7c68d55;padding:2px 0}
 #cosmic-read[hidden]{display:none}
@@ -66,7 +72,7 @@ main{max-width:none;padding:0}
   .universe-right{right:10px}
   .sky-title{top:13px}
   .sky-title h2{letter-spacing:.22em;padding-left:.22em}
-  .sky-signature{left:16px;bottom:12px}
+  .sky-signature{left:18px;bottom:10px;font-size:23px}
   .sky-controls{bottom:43px}
   .sector-rail,.observatory{top:57px;max-height:calc(100% - 145px);width:calc(50% - 15px);max-width:250px}
   .sector-rail{left:10px}
@@ -82,7 +88,7 @@ main{max-width:none;padding:0}
   .sky-title{top:52px;max-width:90%}
   .sky-title h2{font-size:26px}
   .sky-controls{bottom:46px;max-width:calc(100% - 16px)}
-  .sky-signature{left:12px;bottom:10px}
+  .sky-signature{left:14px;bottom:8px;font-size:21px}
   .sky-controls button{padding:6px;min-width:32px;white-space:nowrap}
   .show-navigation .sky-title{visibility:hidden}
   .archive-shell h1 em{display:block;margin:4px 0 0}
@@ -98,7 +104,7 @@ main{max-width:none;padding:0}
   .sky-title{top:8px;max-width:calc(100% - 120px)}
   .sky-title h2{font-size:20px}
   #cosmic-breadcrumb{margin-top:3px}
-  .sky-signature{bottom:11px;left:12px;font-size:11px}
+  .sky-signature{bottom:14px;left:12px;font-size:clamp(17px,2.5vw,22px)}
 }
 @media(max-height:480px) and (min-width:680px){.sky-controls{bottom:10px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
