@@ -82,3 +82,15 @@ main{max-width:none;padding:0}
   .archive-stats .universe-note{flex-basis:100%}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+
+/* Ambient display */
+.ambient-signature{z-index:2;display:none;position:absolute;left:3%;bottom:4%;pointer-events:none;color:#e1e9f5bf;font:500 clamp(10px,1vw,16px)/1.7 system-ui,sans-serif;letter-spacing:.18em;text-shadow:0 1px 6px #020518}
+.ambient-signature small{display:block;letter-spacing:.09em;color:#b4c7dfb8}
+.ambient .ambient-signature{display:block}
+.ambient :is(.sky-title,.sky-hint,.archive-entry,.universe-left,.sky-controls button:not(#cosmic-ambient,#cosmic-tour)){display:none}
+.ambient :is(.sky-controls,.universe-right){transition:opacity .65s}
+.ambient .sky-controls{bottom:20px}
+.ambient #cosmic-ambient{color:#ffe1aa;border-color:#dfb67977}
+.ambient-idle :is(.sky-controls,.universe-right){opacity:0;pointer-events:none}
+.ambient-idle,.ambient-idle #star-canvas{cursor:none!important}
+@media(max-width:740px){.ambient .sky-controls{bottom:75px}}
