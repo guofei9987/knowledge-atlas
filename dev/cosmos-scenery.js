@@ -33,11 +33,31 @@ const phi=lat*.39,rr=R*.72*Math.cos(phi),y=R*.72*Math.sin(phi);
 for(let j=0;j<16;j++){const a=j*TAU/16,b=a+TAU/16*.72;const p=(t,h)=>[rr*Math.cos(t),y+h*R*.11,rr*Math.sin(t)];const v=[p(a,-1),p(b,-1),p(b,1),p(a,1)];face(v,"#28b6da",.38);path([...v,v[0]],"#a2f9ff",.95,.8);}}
 for(let k=0;k<3;k++)ring(R*(.78+k*.10),0,k*1.1,.22+k*.63,"#65f7ff",1.8,.88);
 for(let j=0;j<10;j++){const a=j*TAU/10;const p=[Math.cos(a)*R*.93,0,Math.sin(a)*R*.93];cube(p,R*.065,a,"#b1fbff");}break;
-case "ai": // neurons: clustered synapses with deterministic signal lanes
-for(let i=0;i<19;i++){const a=i*2.39996,r=R*(.18+.70*Math.sqrt(rand()));const p=[Math.cos(a)*r,(rand()-.5)*R*.9,Math.sin(a)*r];nodes.push(p);ball(p,R*(.045+.045*rand()),i%4===0?"#ffb7ed":"#ba8bff",.9,true);}
-for(let i=0;i<nodes.length;i++){const near=nodes.map((p,j)=>({j,dist:Math.hypot(...p.map((x,k)=>x-nodes[i][k]))})).filter(v=>v.j!==i).sort((a,b)=>a.dist-b.dist).slice(0,3);
-for(const {j} of near){if(j<i)continue;const a=nodes[i],b=nodes[j];path(sample((t,u)=>a.map((x,k)=>x+(b[k]-x)*u+(k===1?Math.sin(u*Math.PI)*R*.10:0)),18),"#c994ff",1.4,.75);}}
-break;
+case "ai": { // Neural tree: spaced branch origins and three-dimensional crown expansion.
+const add=(a,b)=>a.map((x,k)=>x+b[k]),mul=(a,s)=>a.map(x=>x*s);
+const unit=a=>mul(a,1/Math.hypot(...a)),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const bezier=(a,b,c,e,color,width,alpha)=>path(sample((_,t)=>a.map((x,k)=>(1-t)**3*x+3*(1-t)**2*t*b[k]+3*(1-t)*t*t*c[k]+t**3*e[k]),32),color,width,alpha);
+const trunk=t=>[R*.12*Math.sin(t*Math.PI*1.4),R*(-.58+1.12*t),R*.12*Math.sin(t*Math.PI*2)];
+path(sample((_,t)=>trunk(t),80),"#d4afff",2.2,.86);
+ball(trunk(.48),R*.115,"#ba8bff",.8,true);
+for(let j=0;j<9;j++){
+ const y=1-2*(j+.5)/9,a=j*2.399963229728653,r=Math.sqrt(1-y*y);
+ const dir=[r*Math.cos(a),y,r*Math.sin(a)],u=unit(cross(dir,Math.abs(y)>.85?[1,0,0]:[0,1,0])),v=cross(dir,u);
+ // The Fibonacci directions already cover the sphere. Match branch origins to their height.
+ const start=trunk(.5+.42*y),fork=mul(dir,R*(.46+.045*Math.sin(j*2.3)));
+ const bend=add(mul(u,Math.cos(j*1.91)),mul(v,Math.sin(j*1.91)));
+ bezier(start,add(add(start,mul(dir,R*.18)),mul(bend,R*0.20800000000000002)),add(mul(fork,.78),mul(bend,R*0.32)),fork,"#c994ff",1.75,.82);
+ ball(fork,R*.045,"#c7a4f5",.8,true);
+ for(let k=0;k<3;k++){
+   const theta=k*TAU/3+j*.72,side=add(mul(u,Math.cos(theta)),mul(v,Math.sin(theta))),out=unit(add(dir,mul(side,1.4+.10*Math.sin(j+k))));
+   const tip=mul(out,R*(.79+.12*Math.sin(j*2.17+k*1.8)));
+   const col=(j+k)%5===0?"#ffb7ed":"#bfa0f5";
+   const bend2=add(mul(u,-Math.sin(theta)),mul(v,Math.cos(theta)));
+   bezier(fork,add(add(fork,mul(dir,R*.11)),add(mul(side,R*.12),mul(bend2,R*0.26))),add(mul(tip,.80),mul(bend2,R*-0.169)),tip,col,1.05,.73);
+   ball(tip,R*.025,col,.82,(j+k)%5===0);
+ }
+}
+break;}
 case "sec": // Aegis: nested geodesic shield, hexagonal plates, hot reactor.
 ball([0,0,0],R*.30,"#f89a5d",1);
 for(let k=0;k<3;k++){const r=R*(.55+k*.17);for(let j=0;j<3;j++){const verts=Array.from({length:7},(_,i)=>rotate([r*Math.cos(i*TAU/6),0,r*Math.sin(i*TAU/6)],j*1.05,j*1.02));path(verts,"#ffb275",2-k*.4,.8);}}
@@ -70,17 +90,65 @@ g.addColorStop(0,hot?"#fffbed":"#e4f7ff");g.addColorStop(.23,color);g.addColorSt
 ctx.globalAlpha=alpha;ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();
 if(hot){const glow=ctx.createRadialGradient(x,y,r*.7,x,y,r*2.6);glow.addColorStop(0,rgb(color,.42));glow.addColorStop(1,rgb(color,0));ctx.fillStyle=glow;ctx.fillRect(x-r*2.6,y-r*2.6,r*5.2,r*5.2);}
 }
+
+// Sample real catalogue stars on the fixed model primitives.
+const EXPERIMENT=17;
+const distance=(a,b)=>Math.hypot(...a.map((x,k)=>x-b[k]));
+const interpolate=(a,b,t)=>a.map((x,k)=>x+(b[k]-x)*t);
+const area=(a,b,c)=>{const u=b.map((x,k)=>x-a[k]),v=c.map((x,k)=>x-a[k]);return Math.hypot(u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0])*.5;};
+const frac=x=>x-Math.floor(x);
+function sampleKnowledge(d,m){
+ const n=d.items.length,positions=[],used=new Set();
+ if(!n)return positions;
+ const key=p=>p.map(x=>x.toFixed(7)).join(",");
+ const add=p=>{const k=key(p);if(used.has(k))return false;used.add(k);positions.push(p.slice());return true;};
+ // Small luminous original nodes are fixtures, with original material retained.
+ const nodes=m.balls.filter(b=>b.r<d.radius*.145).map(b=>b.p);
+ const nn=Math.min(nodes.length,Math.floor(n*.55));
+ for(let i=0;i<nn;i++)add(nodes[Math.floor((i+.5)*nodes.length/nn)]);
+ const segments=[],triangles=[],seen=new Set();let L=0,A=0;
+ for(const p of m.paths)for(let i=1;i<p.points.length;i++){
+   const a=p.points[i-1],b=p.points[i],l=distance(a,b),k=[a.join(","),b.join(",")].sort().join("|");
+   if(l<1e-9||seen.has(k))continue;seen.add(k);L+=l;segments.push({a,b,l,end:L});
+ }
+ for(const f of m.faces)for(let i=1;i+1<f.points.length;i++){
+   const a=f.points[0],b=f.points[i],c=f.points[i+1],v=area(a,b,c);if(v<1e-9)continue;A+=v;triangles.push({a,b,c,end:A});
+ }
+ const remain=n-positions.length,nf=triangles.length?(segments.length?Math.round(remain*.40):remain):0,nl=remain-nf;
+ const find=(list,x)=>{let lo=0,hi=list.length-1;while(lo<hi){const k=(lo+hi)>>1;if(list[k].end<x)lo=k+1;else hi=k;}return list[lo];};
+ for(let i=0;i<nl&&L>0;i++){const x=(i+.5)/nl*L,s=find(segments,x);add(interpolate(s.a,s.b,(x-s.end+s.l)/s.l));}
+ for(let i=0;i<nf;i++){const t=find(triangles,(i+.5)/nf*A),u=Math.sqrt(frac((i+.5)*.7548776662466927)),v=frac((i+.5)*.5698402909980532);add(t.a.map((a,k)=>(1-u)*a+u*(1-v)*t.b[k]+u*v*t.c[k]));}
+ // Resolve exact coincidences by further deterministic arc-length samples.
+ for(let i=0;positions.length<n&&L>0&&i<10*n+100;i++){const x=frac((i+.5)*.6180339887498949)*L,s=find(segments,x);add(interpolate(s.a,s.b,(x-s.end+s.l)/s.l));}
+ if(positions.length!==n)throw Error("Cannot place catalogue stars: "+d.id);
+ return positions;
+}
+// Fixed poses: civilization islands tilt removed; Lorenz uses two-wing projection search.
+function modelTransform(d,clock){
+ const a=d.id==="mind"?-1.112:d.seedIndex*.67,b=d.id==="mind"?1.629:d.id==="soc"?0:Math.sin(d.seedIndex*2.37)*.66;
+ const ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
+ const phase=EXPERIMENT===13?clock*.095:0,ct=Math.cos(phase),st=Math.sin(phase);
+ return v=>{const x=v[0]*ca-v[2]*sa,z=v[0]*sa+v[2]*ca,y=v[1]*cb-z*sb,z1=v[1]*sb+z*cb;return {x:d.center.x+x*ct-z1*st,y:d.center.y+y,z:d.center.z+x*st+z1*ct};};
+}
+function updateStars(domains,clock){
+ for(const d of domains){const transform=modelTransform(d,clock);for(const it of d.items){const q=transform(it.sceneryLocal);it.p.x=q.x;it.p.y=q.y;it.p.z=q.z;}}
+}
+function buildIntegrated(domains){
+ const models=new Map();for(const d of domains){const m=make(d),positions=sampleKnowledge(d,m);models.set(d.id,m);d.items.forEach((it,i)=>{it.sceneryLocal=positions[i];});}
+ updateStars(domains,0);return models;
+}
+
 window.CosmosScenery={
-build(domains){return new Map(domains.map(d=>[d.id,make(d)]));},
+build:buildIntegrated,
+updateStars,
 draw(ctx,models,project,state){
 const {W,H,clock,selectedDomain,opacity=1}=state;
 if(!selectedDomain||opacity<=0)return;
 const d=selectedDomain,m=models.get(d.id);if(!m)return;
 const q=project(d.center),r=d.radius*q.s;if(r<9||q.x<-r*3||q.x>W+r*3||q.y<-r*3||q.y>H+r*3)return;
 const fade=Math.max(0,Math.min(1,opacity));
-const a=clock*.095+d.seedIndex*.67,b=Math.sin(d.seedIndex*2.37)*.66;
-const ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
-const p=(v)=>{const x=v[0]*ca-v[2]*sa,z=v[0]*sa+v[2]*ca;return project({x:d.center.x+x,y:d.center.y+(v[1]*cb-z*sb),z:d.center.z+(v[1]*sb+z*cb)});};
+const transform=modelTransform(d,clock);
+const p=v=>project(transform(v));
 ctx.save();ctx.lineJoin="round";ctx.lineCap="round";
 const projectedFaces=m.faces.map(f=>{const v=f.points.map(p);return {f,v,depth:v.reduce((s,x)=>s+x.depth,0)/v.length};}).sort((a,b)=>b.depth-a.depth);
 for(const {f,v} of projectedFaces){ctx.globalAlpha=fade*f.alpha;ctx.fillStyle=f.color;ctx.beginPath();v.forEach((x,i)=>i?ctx.lineTo(x.x,x.y):ctx.moveTo(x.x,x.y));ctx.closePath();ctx.fill();}
