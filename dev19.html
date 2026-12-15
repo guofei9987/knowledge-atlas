@@ -364,7 +364,7 @@ html{scroll-behavior:auto}
   }
   function flightStyle(blend){
     focusBlend=blend;
-    tourCaption.style.opacity=String(touring===ROAM&&!flight.handedOff?0:blend);
+    tourCaption.style.opacity=String(touring===ROAM&&!flight.initial&&!flight.handedOff?0:blend);
   }
   function clearFlightStyle(){
     focusBlend=1;tourCaption.style.opacity="";
@@ -372,15 +372,15 @@ html{scroll-behavior:auto}
   function setTourCamera(p,z,a,b){
     pan={...p};target={...p};zoom=zoomTarget=z;yaw=a;pitch=b;dirty=true;
   }
-  function beginFlight(next){
+  function beginFlight(next,initial=false){
     roamGroup=null;
     if(reduced){
       if(next)selectDomain(next);else overview();
       rotating=false;syncRotate();tourTime=0;clearFlightStyle();return;
     }
     const from={...pan},to=next?{...next.center}:{...tourOrigin};
-    const wide=Math.min(zoom,CAMERA.wide);
-    flight={next,from,to,fromZoom:zoom,wide,fromYaw:yaw,fromPitch:pitch,
+    const wide=initial?CAMERA.wide:Math.min(zoom,CAMERA.wide);
+    flight={next,initial,from,to,fromZoom:zoom,wide,fromYaw:yaw,fromPitch:pitch,
       endYaw:yaw+.24,endPitch:clamp(CAMERA.pitch+.06*Math.sin((next?.i??domains.length)*1.7),.65,1),
       time:0,handedOff:false};
     rotating=false;syncRotate();warp=0;hover=null;tip.style.display="none";
@@ -390,7 +390,11 @@ html{scroll-behavior:auto}
     const f=flight;f.time=Math.min(TOUR_OUT+TOUR_TRAVEL+TOUR_IN,f.time+elapsed);
     const t=f.time,turn=tourEase(t/(TOUR_OUT+TOUR_TRAVEL+TOUR_IN));
     let p,z,blend;
-    if(t<TOUR_OUT){
+    if(f.initial&&t<TOUR_OUT+TOUR_TRAVEL){
+      // Move on the first frame, even when the camera is already wide.
+      const u=Math.sin(Math.PI/2*t/(TOUR_OUT+TOUR_TRAVEL));
+      p=tourPoint(f.from,f.to,u);z=lerp(f.fromZoom,f.wide,u);blend=1-tourEase(t/TOUR_OUT);
+    }else if(t<TOUR_OUT){
       const u=tourEase(t/TOUR_OUT);
       p=f.from;z=lerp(f.fromZoom,f.wide,u);blend=1-u;
     }else if(t<TOUR_OUT+TOUR_TRAVEL){
@@ -451,8 +455,10 @@ html{scroll-behavior:auto}
       universe.classList.toggle("roaming",mode===ROAM);
       mode.button.textContent="Ⅱ 停止"+mode.name;mode.button.setAttribute("aria-pressed","true");
       wakeControls();
-      if(selectedDomain||selected||Math.abs(zoom-CAMERA.overview)>.02||Math.hypot(pan.x,pan.y,pan.z)>.15)beginFlight(null);
-      else{overview(false);target={...pan};zoomTarget=zoom;}
+      if(query)overview(false);
+      const first=domains[nextSector++];
+      if(selectedDomain===first&&!selected)selectDomain(first);
+      else beginFlight(first,true);
       request();
     });
   }
