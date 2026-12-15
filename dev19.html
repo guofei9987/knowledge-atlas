@@ -836,6 +836,9 @@ html{scroll-behavior:auto}
     if(selectedDomain&&touring.returnBetweenSectors)return null;
     return domains[nextSector++];
   }
+  function advanceRotation(dt){
+    yaw+=dt*(selectedDomain?ROTATION.sector:ROTATION.overview);
+  }
   function advanceDwell(elapsed,dt){
     const previous=tourTime;
     tourTime+=elapsed;
@@ -844,7 +847,7 @@ html{scroll-behavior:auto}
       beginFlight(nextTourStop());
       return;
     }
-    if(!reduced)yaw+=dt*(selectedDomain?ROTATION.sector:ROTATION.overview);
+    if(!reduced)advanceRotation(dt);
     else if(selectedDomain&&showingTitles(tourTime)!==showingTitles(previous))dirty=true;
   }
   function advanceTour(elapsed,dt){
@@ -859,7 +862,10 @@ html{scroll-behavior:auto}
     if(touring)advanceTour(elapsed,dt);
     if(warp>.002){warp*=Math.exp(-dt*3);dirty=true;}else warp=0;
     const moving=!flight&&(Math.abs(zoom-zoomTarget)>.001||Math.abs(pan.x-target.x)+Math.abs(pan.y-target.y)+Math.abs(pan.z-target.z)>.15);
-    if(rotating&&!touring){if(!pointer&&!hover)yaw+=dt*ROTATION.overview;clock+=dt;dirty=true;}
+    if(rotating&&!touring){
+      if(!pointer&&!hover)advanceRotation(dt);
+      clock+=dt;dirty=true;
+    }
     if(moving){
       const f=reduced?1:1-Math.exp(-dt*4.5);
       zoom=lerp(zoom,zoomTarget,f);
@@ -891,7 +897,7 @@ html{scroll-behavior:auto}
   function selectDomain(d,moveCamera=true){
     resetInspector();
     selectedDomain=d;selected=null;clearSearch();
-    if(moveCamera){rotating=false;syncRotate();target={...d.center};zoomTarget=CAMERA.sector;warp=reduced?0:.52;}
+    if(moveCamera){target={...d.center};zoomTarget=CAMERA.sector;warp=reduced?0:.52;}
     highlightDomain(d);
     addOverline("SECTOR "+String(d.i+1).padStart(2,"0"),d.color);details.append(create("h2","",d.name));
     addStat(d.items.length,"知识条目");
