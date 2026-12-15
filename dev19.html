@@ -344,9 +344,9 @@ html{scroll-behavior:auto}
   const gpu=window.CosmosGPU?.($("cosmic-gpu"));gpu?.setDomains(domains);
   const models=window.CosmosScenery?.build(domains);
   // Both routes use one flight, selection and playback clock. Times are in seconds.
-  const ROTATION={overview:.036,sector:.044}; // radians per second
-  const TOUR={button:$("cosmic-tour"),name:"巡航",overview:5,sector:7,flightRate:1,spin:1};
-  const ROAM={button:$("cosmic-roam"),name:"漫游",overview:25,sector:41,flightRate:.5,spin:.45};
+  const ROTATION={overview:.018,sector:.022}; // radians per second
+  const TOUR={button:$("cosmic-tour"),name:"巡航",overview:5,sector:7,flightRate:1,effectScale:1};
+  const ROAM={button:$("cosmic-roam"),name:"漫游",overview:25,sector:41,flightRate:.5,effectScale:.45};
   const LABELS={start:10,spread:8,fade:30,end:33};
   const showingTitles=t=>t>=LABELS.start&&t<LABELS.end;
   let touring=null,tourTime=0,nextSector=0,roamGroup=null,idleTimer;
@@ -693,7 +693,7 @@ html{scroll-behavior:auto}
           tourTime=0;
           beginFlight(home?null:domains[nextSector++]);
         }else{
-          if(!reduced)yaw+=dt*(selectedDomain?ROTATION.sector:ROTATION.overview)*touring.spin;
+          if(!reduced)yaw+=dt*(selectedDomain?ROTATION.sector:ROTATION.overview);
           if(touring===ROAM){
             const remaining=LABELS.start-tourTime;
             if(remaining>=0||tourCaption.style.opacity!=="0")
@@ -702,7 +702,7 @@ html{scroll-behavior:auto}
           }
         }
       }
-      if(!reduced){clock+=dt*.8*touring.spin;dirty=true;}
+      if(!reduced){clock+=dt*.8*touring.effectScale;dirty=true;}
     }
     if(warp>.002){warp*=Math.exp(-dt*3);dirty=true;}else warp=0;
     const moving=!flight&&(Math.abs(zoom-zoomTarget)>.001||Math.abs(pan.x-target.x)+Math.abs(pan.y-target.y)+Math.abs(pan.z-target.z)>.15);
