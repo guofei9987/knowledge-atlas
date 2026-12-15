@@ -73,7 +73,6 @@ header{border-bottom:3px solid #233b4c}
 .group{margin-bottom:6px}
 .item.curated{grid-column:1/-1;order:-10;background:linear-gradient(110deg,var(--wash),#fff);border:1px solid color-mix(in srgb,var(--ink) 45%,white);border-left:5px solid var(--ink);padding:12px 10px;min-height:64px;display:flex;flex-direction:column;justify-content:center}
 .item.curated>a{font-size:17px;font-weight:800;line-height:1.3;color:var(--ink)}
-.item.curated small.curated-label{font-size:10px;color:var(--ink);font-weight:650;letter-spacing:.07em;margin-top:4px}
 .item.legacy{background:#f2f2ef;color:#687780}
 .item.game{--kind:#82769e;min-width:0}
 .item.game-major{grid-column:1/-1;padding:7px 8px;font-weight:650}
@@ -107,7 +106,7 @@ header p,.stats span,.legend,footer{color:#9eb2c8}
 .item .sub{color:#91c6de}
 .item.feature{background:#254258;color:#eaf9ff;border-left:4px solid #92d9d0}
 .item.curated{background:linear-gradient(100deg,#3e3020,#19283a);color:#ffda9b;border-color:#8b7248;border-left:5px solid #f2c36d;min-height:70px}
-.item.curated>a,.item.curated small.curated-label{color:#ffda9b}
+.item.curated>a{color:#ffda9b}
 .item.topic{color:#b1d8e8;background:#14273b;border-color:#34566e}
 .item.legacy{background:#192331;color:#9eabba}
 .item.game-summary{background:#2b2942;color:#e4d4ff}
@@ -188,7 +187,6 @@ header>p{font-size:10px;margin:3px 0;color:#788ba8}
 .universe-bottom>div:not(.universe-note){display:flex;flex-direction:column;gap:5px}
 .universe-bottom strong{font:300 26px ui-monospace,monospace;letter-spacing:1px;color:#cbeafa}
 .universe-note{color:#8da4bf;font-size:11px;line-height:1.65;margin-left:auto}
-.archive-jump{white-space:nowrap;color:#d6f0f3}
 .archive-intro{padding:14px 5px 7px;display:flex;justify-content:space-between;align-items:end;border-bottom:1px solid #26364b;margin-bottom:8px;scroll-margin-top:10px}
 .archive-intro h2{font-size:24px;letter-spacing:1px;font-weight:500;margin:4px 0}
 .archive-intro a{color:#9bd9e4;font-size:12px}
@@ -212,7 +210,7 @@ main{padding:0 14px 30px}
 }
 @media(prefers-reduced-motion:reduce){
 html{scroll-behavior:auto}
-}</style><link rel="stylesheet" href="dev19/cosmos-cinematic.css?v=12"></head><body><main><section class="cosmos-hero universe" id="universe" aria-label="交互式知识宇宙">
+}</style><link rel="stylesheet" href="dev19/cosmos-cinematic.css?v=13"></head><body><main><section class="cosmos-hero universe" id="universe" aria-label="交互式知识宇宙">
 <div class="universe-corner universe-left"><button id="cosmic-nav" type="button" aria-pressed="false" aria-label="打开知识导航" title="打开知识导航">☰</button></div>
 <div class="universe-corner universe-right"><button id="full-screen" type="button" aria-label="全屏星图" title="全屏星图">⛶</button></div>
 <div class="universe-grid">
@@ -241,17 +239,17 @@ html{scroll-behavior:auto}
   const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   // Stable domain identity; array index is only the current spatial/tour order.
   const DOMAIN_CONFIG={
-    career:{short:"职业与成果",color:"#B5C4D8",theme:["星际纪念碑","ORBITAL MONUMENT"],seedIndex:0},
-    math:{short:"数学与优化",color:"#8C9FEA",theme:["宇宙的底层法则","FRACTAL CITADEL"],seedIndex:1},
-    cs:{short:"计算机科学",color:"#63C7C2",theme:["戴森文明","DYSON CIVILIZATION"],seedIndex:2},
-    ai:{short:"AI 与数据科学",color:"#A98AD8",theme:["神经星云","NEURAL NEBULA"],seedIndex:3},
-    sec:{short:"安全与密码",color:"#CF8976",theme:["星际堡垒","AEGIS FORTRESS"],seedIndex:4},
-    econ:{short:"经济与金融",color:"#D9B66F",theme:["黄金星河","GOLDEN STREAM"],seedIndex:5},
-    soc:{short:"历史与思想",color:"#C0839A",theme:["文明遗迹","CIVILIZATION ARCHIPELAGO"],seedIndex:6},
-    science:{short:"自然科学",color:"#76BCE4",theme:["宇宙实验室","STELLAR LABORATORY"],seedIndex:7},
-    mind:{short:"心理与学习",color:"#B3BD79",theme:["混沌之境","LORENZ FIELD"],seedIndex:8},
-    health:{short:"健康与运动",color:"#7FC39B",theme:["生命星云","LIVING NEBULA"],seedIndex:9},
-    culture:{short:"文学与生活",color:"#D0A1CE",theme:["幻彩星海","PRISM SEA"],seedIndex:10}
+    career:{short:"职业与成果",color:"#B5C4D8",seedIndex:0},
+    math:{short:"数学与优化",color:"#8C9FEA",seedIndex:1},
+    cs:{short:"计算机科学",color:"#63C7C2",seedIndex:2},
+    ai:{short:"AI 与数据科学",color:"#A98AD8",seedIndex:3},
+    sec:{short:"安全与密码",color:"#CF8976",seedIndex:4},
+    econ:{short:"经济与金融",color:"#D9B66F",seedIndex:5},
+    soc:{short:"历史与思想",color:"#C0839A",seedIndex:6},
+    science:{short:"自然科学",color:"#76BCE4",seedIndex:7},
+    mind:{short:"心理与学习",color:"#B3BD79",seedIndex:8},
+    health:{short:"健康与运动",color:"#7FC39B",seedIndex:9},
+    culture:{short:"文学与生活",color:"#D0A1CE",seedIndex:10}
   };
   // Right-handed world and model space: +X right, +Y up, +Z toward the viewer at zero camera angles.
   // Only screen pixels use +Y down; positive projected depth is farther from the viewer.
@@ -343,15 +341,24 @@ html{scroll-behavior:auto}
   });
   const gpu=window.CosmosGPU?.($("cosmic-gpu"));gpu?.setDomains(domains);
   const models=window.CosmosScenery?.build(domains);
-  // Both routes use one flight, selection and playback clock. Times are in seconds.
+  // Durations are in seconds. Both routes share the same flight phases.
   const ROTATION={overview:.018,sector:.022}; // radians per second
-  const TOUR={button:$("cosmic-tour"),name:"巡航",overview:5,sector:7,flightRate:1,effectScale:1};
-  const ROAM={button:$("cosmic-roam"),name:"漫游",overview:25,sector:41,flightRate:.5,effectScale:.45};
-  const LABELS={start:10,spread:8,fade:30,end:33};
-  const showingTitles=t=>t>=LABELS.start&&t<LABELS.end;
+  const TOUR_OUT=1.5,TOUR_TRAVEL=2,TOUR_IN=1.5;
+  const TRANSIT_END=TOUR_OUT+TOUR_TRAVEL,FLIGHT_DURATION=TRANSIT_END+TOUR_IN;
+  const CONTROLS_IDLE_MS=4000;
+  const TOUR={
+    button:$("cosmic-tour"),name:"巡航",
+    overview:5,sector:7,flight:FLIGHT_DURATION,effectScale:1,
+    returnBetweenSectors:false,suppressHover:false,labels:null
+  };
+  const ROAM={
+    button:$("cosmic-roam"),name:"漫游",
+    overview:25,sector:41,flight:10,effectScale:.45,
+    returnBetweenSectors:true,suppressHover:true,
+    labels:{start:10,spread:8,fadeIn:1.6,fadeOutStart:30,end:33,captionFade:3,featuredShare:.6}
+  };
   let touring=null,tourTime=0,nextSector=0,roamGroup=null,idleTimer;
   let warp=0,chapterHits=[],flight=null,focusBlend=1;
-  const TOUR_OUT=1.5,TOUR_TRAVEL=2,TOUR_IN=1.5;
   const tourEase=t=>{t=clamp(t,0,1);return t*t*t*(t*(t*6-15)+10);};
   const tourPoint=(a,b,t)=>({x:lerp(a.x,b.x,t),y:lerp(a.y,b.y,t),z:lerp(a.z,b.z,t)});
   const tourOrigin={x:0,y:0,z:0};
@@ -362,59 +369,63 @@ html{scroll-behavior:auto}
     caption.hidden=!subtitle;caption.textContent=subtitle;
     tourCaption.classList.toggle("article-title",article);
   }
-  function flightStyle(blend){
-    focusBlend=blend;
-    tourCaption.style.opacity=String(touring===ROAM&&!flight.initial&&!flight.handedOff?0:blend);
+  function showingTitles(t){
+    const labels=touring?.labels;
+    return labels&&t>=labels.start&&t<labels.end;
   }
-  function clearFlightStyle(){
-    focusBlend=1;tourCaption.style.opacity="";
+  // CSS owns the resting opacity. Playback only supplies the fade factor.
+  function captionBlend(){
+    const labels=touring.labels;
+    if(!labels)return focusBlend;
+    if(flight)return (flight.initial||flight.handedOff)?focusBlend:0;
+    const remaining=labels.start-tourTime;
+    return reduced?Number(remaining>0):tourEase(remaining/labels.captionFade);
   }
   function setTourCamera(p,z,a,b){
     pan={...p};target={...p};zoom=zoomTarget=z;yaw=a;pitch=b;dirty=true;
   }
   function beginFlight(next,initial=false){
-    roamGroup=null;
+    roamGroup=null;tourTime=0;
     if(reduced){
       if(next)selectDomain(next);else overview();
-      rotating=false;syncRotate();tourTime=0;clearFlightStyle();return;
+      return;
     }
     const from={...pan},to=next?{...next.center}:{...tourOrigin};
     const wide=initial?CAMERA.wide:Math.min(zoom,CAMERA.wide);
     flight={next,initial,from,to,fromZoom:zoom,wide,fromYaw:yaw,fromPitch:pitch,
       endYaw:yaw+.24,endPitch:clamp(CAMERA.pitch+.06*Math.sin((next?.i??domains.length)*1.7),.65,1),
       time:0,handedOff:false};
-    rotating=false;syncRotate();warp=0;hover=null;tip.style.display="none";
+    warp=0;hover=null;tip.style.display="none";
     target={...pan};zoomTarget=zoom;
   }
   function advanceFlight(elapsed){
-    const f=flight;f.time=Math.min(TOUR_OUT+TOUR_TRAVEL+TOUR_IN,f.time+elapsed);
-    const t=f.time,turn=tourEase(t/(TOUR_OUT+TOUR_TRAVEL+TOUR_IN));
+    const f=flight;
+    f.time=Math.min(FLIGHT_DURATION,f.time+elapsed*(FLIGHT_DURATION/touring.flight));
+    const t=f.time,turn=tourEase(t/FLIGHT_DURATION);
     let p,z,blend;
-    if(f.initial&&t<TOUR_OUT+TOUR_TRAVEL){
+    if(f.initial&&t<TRANSIT_END){
       // Move on the first frame, even when the camera is already wide.
-      const u=Math.sin(Math.PI/2*t/(TOUR_OUT+TOUR_TRAVEL));
+      const u=Math.sin(Math.PI/2*t/TRANSIT_END);
       p=tourPoint(f.from,f.to,u);z=lerp(f.fromZoom,f.wide,u);blend=1-tourEase(t/TOUR_OUT);
     }else if(t<TOUR_OUT){
       const u=tourEase(t/TOUR_OUT);
       p=f.from;z=lerp(f.fromZoom,f.wide,u);blend=1-u;
-    }else if(t<TOUR_OUT+TOUR_TRAVEL){
+    }else if(t<TRANSIT_END){
       const u=tourEase((t-TOUR_OUT)/TOUR_TRAVEL);
       p=tourPoint(f.from,f.to,u);z=f.wide;blend=0;
     }else{
-      const u=tourEase((t-TOUR_OUT-TOUR_TRAVEL)/TOUR_IN);
+      const u=tourEase((t-TRANSIT_END)/TOUR_IN);
       p=f.to;z=lerp(f.wide,f.next?CAMERA.sector:CAMERA.overview,u);blend=u;
     }
     // Switch semantic focus only at the end of the wide-angle transit.
-    if(!f.handedOff&&t>=TOUR_OUT+TOUR_TRAVEL){
+    if(!f.handedOff&&t>=TRANSIT_END){
       f.handedOff=true;
       if(f.next)selectDomain(f.next,false);else overview(false);
       warp=0;
     }
     setTourCamera(p,z,lerp(f.fromYaw,f.endYaw,turn),lerp(f.fromPitch,f.endPitch,turn));
-    flightStyle(blend);
-    if(t>=TOUR_OUT+TOUR_TRAVEL+TOUR_IN){
-      flight=null;tourTime=0;clearFlightStyle();
-    }
+    focusBlend=blend;
+    if(t>=FLIGHT_DURATION)flight=null;
   }
   const universe=$("universe"),navControl=$("cosmic-nav");
   function showNav(v){universe.classList.toggle("show-navigation",v);navControl.setAttribute("aria-pressed",String(v));navControl.setAttribute("aria-label",v?"收起知识导航":"打开知识导航");navControl.title=v?"收起知识导航":"打开知识导航";}
@@ -424,7 +435,7 @@ html{scroll-behavior:auto}
     if(!touring)return;
     universe.classList.remove("quiet");
     clearTimeout(idleTimer);
-    idleTimer=setTimeout(()=>universe.classList.add("quiet"),4000);
+    idleTimer=setTimeout(()=>universe.classList.add("quiet"),CONTROLS_IDLE_MS);
   }
   for(const type of ["pointermove","pointerdown","keydown","focusin"])universe.addEventListener(type,wakeControls);
   function stopTour(){
@@ -434,11 +445,12 @@ html{scroll-behavior:auto}
     touring=null;tourTime=0;roamGroup=null;
     clearTimeout(idleTimer);
     universe.classList.remove("quiet","roaming");
-    tourCaption.style.opacity="";
+    tourCaption.style.removeProperty("--caption-blend");
     if(flight){
-      const keepDomain=focusBlend>=.5&&(flight.handedOff||flight.time<TOUR_OUT);
-      flight=null;clearFlightStyle();
-      if(!keepDomain||selected)overview(false);
+      // The active selection follows the camera handoff. Keep it only while in focus.
+      const keepDomain=focusBlend>=.5&&!selected;
+      flight=null;focusBlend=1;
+      if(!keepDomain)overview(false);
       target={...pan};zoomTarget=zoom;
     }
     syncRotate();request();
@@ -550,51 +562,71 @@ html{scroll-behavior:auto}
       d.label={x,y,w,h};
     }
   }
-  // Sample once per visit. Keep each title on the same side of its moving star.
-  function drawRoamTitles(){
-    const size=clamp(W/95,13,20);
-    ctx.save();ctx.font='500 '+size+'px system-ui,sans-serif';ctx.textBaseline="middle";
-    const position=l=>{
-      const p=project(l.item.p);
-      return {x:p.x+(l.left?-l.w-10:10),y:p.y,w:l.w};
-    };
-    const boxes=[];
-    // Edge and pairwise clearance in CSS pixels, also used for gentle collision fades.
-    const clearance=b=>Math.min(b.x,W-b.x-b.w,b.y-58,H-b.y-(W<=480?125:96),
+  const displayTitle=item=>item.title.replace(/^🔥\s*/u,"");
+  function sampleTitles(items,limit,featuredShare){
+    // Keep the unused candidates so a resize can reflow without resampling.
+    const pool=items.map(item=>({item,key:Math.random()})).sort((a,b)=>a.key-b.key);
+    const featured=[],plain=[];
+    for(const {item} of pool)(item.featured?featured:plain).push(item);
+    const first=featured.splice(0,Math.round(limit*featuredShare));
+    return [...first,...plain,...featured];
+  }
+  function titleBox(label,p){
+    return {x:p.x+(label.left?-label.w-10:10),y:p.y,w:label.w};
+  }
+  // Edge and pairwise clearance in CSS pixels, used for placement and collision fades.
+  function titleClearance(b,boxes,size){
+    return Math.min(b.x,W-b.x-b.w,b.y-58,H-b.y-(W<=480?125:96),
       ...boxes.map(r=>Math.max(Math.abs(r.y-b.y)-size,b.x-r.x-r.w,r.x-b.x-b.w)));
-    const limit=clamp(Math.round(W/300),3,8);
-    if(!roamGroup){
-      const pool=selectedDomain.items.map(item=>({item,key:Math.random()})).sort((a,b)=>a.key-b.key);
-      const gold=pool.filter(p=>p.item.featured),plain=pool.filter(p=>!p.item.featured);
-      const first=gold.splice(0,Math.round(limit*.6));
-      roamGroup={order:[...first,...plain,...gold],layout:null};
-    }
-    // Resizing (including fullscreen) reflows the same sample order.
-    if(!roamGroup.layout){
-      const labels=[];
-      for(const {item} of roamGroup.order){
-        const title=item.title.replace(/^🔥\s*/u,"");
-        if(!title||labels.some(l=>l.title===title))continue;
-        const l={item,title,w:ctx.measureText(title).width,left:project(item.p).x<W/2};
-        if(clearance(position(l))<18)l.left=!l.left;
-        if(clearance(position(l))<18)continue;
-        boxes.push(position(l));labels.push(l);
-        if(labels.length===limit)break;
+  }
+  function layoutTitles(order,limit,size){
+    const layout=[],boxes=[];
+    for(const item of order){
+      const title=displayTitle(item);
+      if(!title||layout.some(l=>l.title===title))continue;
+      const p=project(item.p);
+      const label={item,title,w:ctx.measureText(title).width,left:p.x<W/2};
+      let box=titleBox(label,p);
+      if(titleClearance(box,boxes,size)<18){
+        label.left=!label.left;
+        box=titleBox(label,p);
+        if(titleClearance(box,boxes,size)<18)continue;
       }
-      roamGroup.layout=labels;
-      boxes.length=0;
+      boxes.push(box);
+      layout.push(label);
+      if(layout.length===limit)break;
     }
+    return layout;
+  }
+  function renderTitles(layout,size,timing){
+    const boxes=[];
+    const fade=1-tourEase((tourTime-timing.fadeOutStart)/(timing.end-timing.fadeOutStart));
     ctx.shadowColor="#020617";ctx.shadowBlur=5;ctx.lineWidth=3;ctx.lineJoin="round";
-    const fade=1-tourEase((tourTime-LABELS.fade)/(LABELS.end-LABELS.fade));
-    for(const [i,l] of roamGroup.layout.entries()){
-      const b=position(l),start=LABELS.start+LABELS.spread*i/Math.max(1,roamGroup.layout.length-1);
-      const opacity=reduced?1:tourEase((tourTime-start)/1.6)*fade;
-      ctx.globalAlpha=opacity*clamp(clearance(b)/10,0,1);
-      boxes.push(b);
+    ctx.strokeStyle="#04091ba8";
+    for(const [i,label] of layout.entries()){
+      const box=titleBox(label,project(label.item.p));
+      const start=timing.start+timing.spread*i/Math.max(1,layout.length-1);
+      const opacity=reduced?1:tourEase((tourTime-start)/timing.fadeIn)*fade;
+      ctx.globalAlpha=opacity*clamp(titleClearance(box,boxes,size)/10,0,1);
+      boxes.push(box);
       if(ctx.globalAlpha<=0)continue;
-      ctx.strokeStyle="#04091ba8";ctx.strokeText(l.title,b.x,b.y);
-      ctx.fillStyle=l.item.featured?"#ffe2ac":"#d5e3f5";ctx.fillText(l.title,b.x,b.y);
+      ctx.strokeText(label.title,box.x,box.y);
+      ctx.fillStyle=label.item.featured?"#ffe2ac":"#d5e3f5";
+      ctx.fillText(label.title,box.x,box.y);
     }
+  }
+  function drawRoamTitles(){
+    const size=clamp(W/95,13,20),limit=clamp(Math.round(W/300),3,8);
+    const timing=touring.labels;
+    ctx.save();
+    ctx.font='500 '+size+'px system-ui,sans-serif';
+    ctx.textBaseline="middle";
+    if(!roamGroup){
+      const order=sampleTitles(selectedDomain.items,limit,timing.featuredShare);
+      roamGroup={order,layout:null};
+    }
+    if(!roamGroup.layout)roamGroup.layout=layoutTitles(roamGroup.order,limit,size);
+    renderTitles(roamGroup.layout,size,timing);
     ctx.restore();
   }
   function draw(){
@@ -680,36 +712,39 @@ html{scroll-behavior:auto}
     }
     layoutSectorLabels(overviewBlend>0);
     labelLayer.style.opacity=String(overviewBlend);
-    if(touring===ROAM&&isDomain&&!flight&&showingTitles(tourTime))drawRoamTitles();
+    if(isDomain&&!flight&&showingTitles(tourTime))drawRoamTitles();
     // Related knowledge remains available in the inspector.
     if(isObject&&blend===1)chapterSystem();else chapterHits=[];
+  }
+  function nextTourStop(){
+    if(nextSector===domains.length){
+      nextSector=0;
+      return null;
+    }
+    if(selectedDomain&&touring.returnBetweenSectors)return null;
+    return domains[nextSector++];
+  }
+  function advanceDwell(elapsed,dt){
+    const previous=tourTime;
+    tourTime+=elapsed;
+    const duration=selectedDomain?touring.sector:touring.overview;
+    if(tourTime>=duration){
+      beginFlight(nextTourStop());
+      return;
+    }
+    if(!reduced)yaw+=dt*(selectedDomain?ROTATION.sector:ROTATION.overview);
+    else if(selectedDomain&&showingTitles(tourTime)!==showingTitles(previous))dirty=true;
+  }
+  function advanceTour(elapsed,dt){
+    if(flight)advanceFlight(elapsed);
+    else advanceDwell(elapsed,dt);
+    tourCaption.style.setProperty("--caption-blend",String(captionBlend()));
+    if(!reduced){clock+=dt*.8*touring.effectScale;dirty=true;}
   }
   function frame(ts){
     raf=0;if(!active||document.hidden)return;
     const elapsed=last?Math.max(0,(ts-last)/1000):0;const dt=Math.min(.05,elapsed);last=ts;
-    if(touring){
-      if(flight)advanceFlight(elapsed*touring.flightRate);
-      else{
-        const previous=tourTime;
-        tourTime+=elapsed;
-        if(tourTime>=(selectedDomain?touring.sector:touring.overview)){
-          // A wide view between every pair in roam, once per circuit in tour.
-          const home=selectedDomain&&(touring===ROAM||nextSector===domains.length);
-          if(nextSector===domains.length)nextSector=0;
-          tourTime=0;
-          beginFlight(home?null:domains[nextSector++]);
-        }else{
-          if(!reduced)yaw+=dt*(selectedDomain?ROTATION.sector:ROTATION.overview);
-          if(touring===ROAM){
-            const remaining=LABELS.start-tourTime;
-            if(remaining>=0||tourCaption.style.opacity!=="0")
-              tourCaption.style.opacity=String(reduced?Number(remaining>0):tourEase(remaining/3));
-            if(reduced&&selectedDomain&&showingTitles(tourTime)!==showingTitles(previous))dirty=true;
-          }
-        }
-      }
-      if(!reduced){clock+=dt*.8*touring.effectScale;dirty=true;}
-    }
+    if(touring)advanceTour(elapsed,dt);
     if(warp>.002){warp*=Math.exp(-dt*3);dirty=true;}else warp=0;
     const moving=!flight&&(Math.abs(zoom-zoomTarget)>.001||Math.abs(pan.x-target.x)+Math.abs(pan.y-target.y)+Math.abs(pan.z-target.z)>.15);
     if(rotating&&!touring){if(!pointer&&!hover)yaw+=dt*ROTATION.overview;clock+=dt;dirty=true;}
@@ -749,7 +784,7 @@ html{scroll-behavior:auto}
     if(item.chapters.length){addOverline("CHAPTERS / "+item.chapters.length);const list=create("div","inspect-chapters");for(const ch of item.chapters){const a=link(ch.title,ch.href);a.className="";list.append(a);}details.append(list);}
     const links=related(item);
     if(links.length){addOverline("WORMHOLES / 主题关联","#d9afff");for(const it of links)details.append(result(it));}
-    setHeading(item.title.replace(/^🔥\s*/u,""),item.domain.short,true);request();
+    setHeading(displayTitle(item),item.domain.short,true);request();
   }
   function overview(resetCamera=true){
     resetInspector();
@@ -844,7 +879,7 @@ html{scroll-behavior:auto}
   canvas.addEventListener("pointermove",e=>{
     const p=pos(e);
     if(pointer){const dx=p.x-pointer.x,dy=p.y-pointer.y;if(Math.hypot(p.x-pointer.ox,p.y-pointer.oy)>4)pointer.moved=true;if(pointer.moved){rotating=false;syncRotate();yaw+=dx*.005;pitch=clamp(pitch+dy*.005,.13,1.48);request();}pointer.x=p.x;pointer.y=p.y;return;}
-    if(touring===ROAM)return;
+    if(touring?.suppressHover)return;
     const hit=pick(p.x,p.y,true);hover=hit;showTip(hit,p);canvas.style.cursor=hit?"pointer":"grab";
   });
   canvas.addEventListener("pointerup",e=>{if(!pointer)return;const p=pos(e);const click=!pointer.moved;pointer=null;if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);if(click){const hit=pick(p.x,p.y);if(hit?.chapter){const href=hit.chapter.href;if(href){window.open(href,"_blank","noopener,noreferrer");}}else if(hit?.item)selectItem(hit.item);else if(hit?.domain)selectDomain(hit.domain);}});
