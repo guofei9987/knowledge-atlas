@@ -1,27 +1,37 @@
-# AGENTS.md
+# Knowledge Cosmos 开发与发布约定
 
-## Cosmos 开发与发布约定
+## 开发
 
-- 开发版（Development）：根目录 `cosmos_dev.html` 及 `dev/cosmos-gpu.js`、`dev/cosmos-scenery.js`、`dev/cosmos-cinematic.css`。日常功能、视觉、交互与性能迭代仅修改开发版文件。
-- 正式版（Production）：根目录 `cosmos.html`、`cosmos-gpu.js`、`cosmos-scenery.js`、`cosmos-cinematic.css`。未经用户明确确认发布，不修改这些文件。
-- 两版资源路径独立；开发版不得引用正式版渲染资源。保留两版页面入口 URL。
-- 每次修改前检查 `main` 最新状态；提交前检查 diff，确认未意外修改另一版本或无关文件。
-- 开发版成熟并经用户明确确认发布后，同一提交同步三个资源和 HTML；HTML 中仅将三项资源路径的 `dev/` 前缀去除，保留其他内容。资源内容有变化时同步更新对应引用的缓存版本号，避免浏览器使用旧缓存。
+- 修改前核对 GitHub `main` 最新提交。先读 [采集与维护规范](landscape_context.md)，尤其是第 2、7、9、10 节。静态正文目录是星图的数据源。
+- 仅使用编号开发版。按数字选择最新可用的 `devNN.html` 与同号 `devNN/` 作为基线，若用户指定其他基线则按指定版本。新方案使用下一个空闲编号，前一版保留作对照。不要重建无编号开发入口。
+- 新版独立复制 `cosmos-cinematic.css`、`cosmos-gpu.js` 和 `cosmos-scenery.js`，更新 HTML 中的三条相对路径、缓存版本和预览标题。禁止跨版本引用资源。新编号的初始缓存版本可用编号，原位修改资源时再次更新。
+- `index.html` 为历史存档，保留旧链接，停止同步和维护。后续发布只维护知识星图。
+- 检查变更范围、来源映射、精选数量、锚点、星图操作和本地资源加载。普通开发不能覆盖正式版。不要修改主站的笔记、模板或目录脚本。
 
-发布步骤（仅在用户明确要求发布时执行）：
+## 正式发布
+
+仅在用户明确要求时，将选定编号版的三个资源和 HTML 同一提交发布到根目录。正式入口为 `cosmos.html`。保留正式标题，去除三个资源的编号目录前缀，确认缓存版本不会复用旧内容。以下示例参数换成用户确认的版本。
 
 ```bash
-cp dev/cosmos-gpu.js dev/cosmos-scenery.js dev/cosmos-cinematic.css .
-python3 - <<'PY'
+python3 - dev27 <<'PY'
 from pathlib import Path
-s = Path("cosmos_dev.html").read_text(encoding="utf-8")
-for name in ("cosmos-gpu.js", "cosmos-scenery.js", "cosmos-cinematic.css"):
-    s = s.replace('="dev/' + name + '?', '="' + name + '?')
-Path("cosmos.html").write_text(s, encoding="utf-8")
+import re, shutil, sys
+dev = sys.argv[1]
+assert re.fullmatch(r'dev[0-9]+', dev)
+page = Path(dev + '.html').read_text(encoding='utf-8')
+assets = ('cosmos-cinematic.css', 'cosmos-gpu.js', 'cosmos-scenery.js')
+for name in assets:
+    src = '="' + dev + '/' + name + '?'
+    assert page.count(src) == 1 and (Path(dev) / name).is_file()
+    page = page.replace(src, '="' + name + '?')
+page, n = re.subn(r'<title>[^<]*</title>', '<title>郭飞 · 知识星图</title>', page)
+assert n == 1
+for name in assets:
+    shutil.copyfile(Path(dev) / name, name)
+Path('cosmos.html').write_text(page, encoding='utf-8')
 PY
-# 检查资源版本号及 diff，必要时更新正式版引用的 ?v= 值。
-git add cosmos.html cosmos-gpu.js cosmos-scenery.js cosmos-cinematic.css
-git diff --cached
-git commit -m "Release stable Cosmos"
-git push
+git diff --stat
+git diff --check
 ```
+
+提交前检查正式版与目标编号版的差异，仅允许标题、资源路径和必要的缓存版本变化。发布后核对 Pages 部署状态、页面响应和三个资源的内容。
