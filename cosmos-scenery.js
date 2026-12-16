@@ -113,7 +113,7 @@ function make(d){
         ring(R*(.3+j*.13),0,j*.78,j*.58,"#ffc86b",2,.76);
         ball([Math.cos(j*2.4)*R*.55,(j-2)*R*.19,Math.sin(j*2.4)*R*.55],R*.095,"#ffd484",1,true);
       }
-      for(let j=0;j<5;j++)path(sample((a,u)=>[R*.82*Math.sin(a),R*.3*Math.sin(a*2+j),R*.72*Math.cos(a+j*.5)],120),"#fff0b0",.9,.65);
+      for(let j=0;j<5;j++)path(sample(a=>[R*.82*Math.sin(a),R*.3*Math.sin(a*2+j),R*.72*Math.cos(a+j*.5)],120),"#fff0b0",.9,.65);
       break;
     case "soc": // Floating ruins: stepped temples, aligned pillars, miniature worlds.
       for(let j=0;j<5;j++){
@@ -169,7 +169,7 @@ function make(d){
           path([top,v[j],bottom],cc,1.15,.88);
         }
       }
-      for(let j=0;j<3;j++)path(sample((a,t)=>[R*.95*Math.cos(a),R*.32*Math.sin(a*3+j),R*.95*Math.sin(a)],120),["#b8acff","#ff9edc","#79dfff"][j],2,.75);
+      for(let j=0;j<3;j++)path(sample(a=>[R*.95*Math.cos(a),R*.32*Math.sin(a*3+j),R*.95*Math.sin(a)],120),["#b8acff","#ff9edc","#79dfff"][j],2,.75);
       break;
   }
   return {paths,balls,faces};
@@ -273,7 +273,19 @@ function build(domains){
     model.transform=modelTransform(d);
     const positions=sampleKnowledge(d,model);
     d.items.forEach((item,i)=>{item.p=model.transform(positions[i]);});
-    models.set(d.id,model);
+    // The model is rigid. Bake world coordinates only after placing catalogue stars.
+    for(const f of model.faces)f.points=f.points.map(model.transform);
+    for(const b of model.balls)b.p=model.transform(b.p);
+    model.strokes=[];
+    for(const l of model.paths){
+      let group=model.strokes.at(-1);
+      if(!group||group.color!==l.color||group.alpha!==l.alpha||group.width!==l.width){
+        group={color:l.color,alpha:l.alpha,width:l.width,lines:[]};
+        model.strokes.push(group);
+      }
+      group.lines.push(l.points.map(model.transform));
+    }
+    models.set(d.id,{faces:model.faces,balls:model.balls,strokes:model.strokes});
   }
   return models;
 }
@@ -286,12 +298,11 @@ function draw(ctx,models,project,state){
   const q=project(d.center),r=d.radius*q.s;
   if(r<9||q.x<-r*3||q.x>W+r*3||q.y<-r*3||q.y>H+r*3)return;
   const fade=Math.max(0,Math.min(1,opacity));
-  const p=v=>project(m.transform(v));
   ctx.save();
   ctx.lineJoin="round";
   ctx.lineCap="round";
   const projectedFaces=m.faces.map(f=>{
-    const v=f.points.map(p);
+    const v=f.points.map(project);
     return {f,v,depth:v.reduce((s,x)=>s+x.depth,0)/v.length};
   }).sort((a,b)=>b.depth-a.depth);
   for(const {f,v} of projectedFaces){
@@ -302,13 +313,16 @@ function draw(ctx,models,project,state){
     ctx.closePath();
     ctx.fill();
   }
-  for(const o of m.balls.map(o=>({...o,q:p(o.p)})).sort((a,b)=>b.q.depth-a.q.depth))
+  for(const o of m.balls.map(o=>({...o,q:project(o.p)})).sort((a,b)=>b.q.depth-a.q.depth))
     sphere(ctx,o.q.x,o.q.y,Math.max(1,o.r*o.q.s),o.color,fade*o.alpha,o.hot);
   ctx.globalCompositeOperation="screen";
-  for(const l of m.paths){
-    const v=l.points.map(p);
+  // Consecutive strokes of the same style share both the halo and the fine pass.
+  for(const l of m.strokes){
     ctx.beginPath();
-    v.forEach((x,i)=>i?ctx.lineTo(x.x,x.y):ctx.moveTo(x.x,x.y));
+    for(const line of l.lines)line.forEach((v,i)=>{
+      const p=project(v);
+      if(i)ctx.lineTo(p.x,p.y);else ctx.moveTo(p.x,p.y);
+    });
     const width=Math.max(.65,Math.min(3.2,l.width*q.s*1.25));
     ctx.globalAlpha=fade*l.alpha*.18;
     ctx.strokeStyle=l.color;

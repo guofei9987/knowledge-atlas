@@ -6,7 +6,7 @@ Real knowledge objects remain in the interactive canvas. */
 const vertex="attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
 const fragment=[
   "precision highp float;",
-  "uniform vec2 resolution;uniform vec3 core,tint;uniform float time,yaw,pitch,warp,focusBlend,objectFocus;",
+  "uniform vec2 resolution;uniform vec3 core,tint;uniform float time,yaw,pitch,focusBlend,detail;",
   "float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}",
   "float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}",
   "float fbm(vec2 p){float v=0.,a=.5;mat2 m=mat2(.8,.6,-.6,.8);for(int i=0;i<5;i++){v+=a*noise(p);p=m*p*2.06+vec2(13.3,7.7);a*=.49;}return v;}",
@@ -25,10 +25,10 @@ const fragment=[
   "vec3 neb=mix(vec3(.09,.045,.24),vec3(.035,.16,.32),smoothstep(.22,.76,g));",
   "neb=mix(neb,tint*.20,.58*focusBlend);",
 
-  "c+=neb*(cloud*.80+veins*.16)*(1.-objectFocus*.48);",
+  "c+=neb*(cloud*.80+veins*.16)*(1.-detail*.48);",
   "c+=vec3(.11,.075,.22)*exp(-length(q+vec2(.32,-.16))*3.2)*f;",
   "float aurora=exp(-abs(q.y-.18*sin(q.x*3.5+time*.025)-.13*g+.22)*12.)*smoothstep(.2,.75,g);",
-  "c+=mix(vec3(.06,.19,.34),vec3(.19,.10,.32),f)*aurora*.13*(1.-objectFocus*.55);",
+  "c+=mix(vec3(.06,.19,.34),vec3(.19,.10,.32),f)*aurora*.13*(1.-detail*.55);",
   "c+=stars(p+drift*.35,65.,4.)*.40+stars(p+drift*.8,125.,21.)*.23;",
   "c+=stars(p+drift*1.5,205.,45.)*.15;",
   "// Genesis Core: a diffuse galactic bulge and stellar nursery, no hard body or horizon.",
@@ -53,15 +53,12 @@ const fragment=[
   "c+=(1.-focusBlend)*(amber*bulge*(.60+.35*gas)+cream*heart*1.45);",
   "c+=(1.-focusBlend)*cream*exp(-rr*7.)*.70;",
   "}",
-  "if(warp>.005){float a=atan(p.y,p.x);float r=length(p);float ray=pow(hash(vec2(floor(a*160.),3.)),10.);" +
-    "c+=vec3(.28,.46,.88)*ray*warp*smoothstep(.03,.7,r)*(.65+.35*sin(r*16.-time*12.));" +
-    "float shock=exp(-pow(abs(r-(1.-warp)*1.2)*21.,2.));c+=vec3(.23,.46,1.)*shock*warp*.28;}",
   "float v=1.-.74*smoothstep(.30,1.18,length(p));c*=v;",
   "gl_FragColor=vec4(1.-exp(-c*1.55),1.);}"
 ].join("\n");
 const particleVertex=[
   "precision highp float;attribute vec3 position;attribute vec3 tint;attribute float sector;attribute float size;",
-  "uniform vec2 viewport;uniform vec3 pan;uniform mat3 viewRotation;uniform vec4 projection;uniform float zoom,base,pixelRatio,focus,focusBlend,time,objectFocus;",
+  "uniform vec2 viewport;uniform vec3 pan;uniform mat3 viewRotation;uniform vec4 projection;uniform float zoom,base,pixelRatio,focus,focusBlend,time,detail;",
   "varying mediump vec3 color;varying mediump float opacity;",
   "void main(){vec3 view=viewRotation*(position-pan);float depth=-view.z;",
   "float s=base*zoom*projection.x/max(projection.y,projection.x+depth);",
@@ -71,7 +68,7 @@ const particleVertex=[
   "color=tint;",
   "float overviewWeight=sector< -1.5? .115:sector<0.? .105:.085;" +
     "float focusedWeight=abs(focus-sector)<.1? .15:sector< -1.5? 0.:.007;float weight=mix(overviewWeight,focusedWeight,focusBlend);",
-  "opacity=weight*(.89+.11*sin(time*.36+position.x*.12))*(1.-objectFocus*.88);}"
+  "opacity=weight*(.89+.11*sin(time*.36+position.x*.12))*(1.-detail*.88);}"
 ].join("\n");
 const particleFragment="precision mediump float;varying mediump vec3 color;varying mediump float opacity;" +
   "void main(){float r=length(gl_PointCoord-.5)*2.;float a=max(0.,1.-r*r);gl_FragColor=vec4(color,a*a*opacity);}";
@@ -100,7 +97,7 @@ window.CosmosGPU=function(canvas){
     const a=gl.getAttribLocation(program,"a");
     gl.enableVertexAttribArray(a);
     gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
-    uniforms=Object.fromEntries(["resolution","time","yaw","pitch","warp","focusBlend","core","tint","objectFocus"].map(n=>[n,gl.getUniformLocation(program,n)]));
+    uniforms=Object.fromEntries(["resolution","time","yaw","pitch","focusBlend","core","tint","detail"].map(n=>[n,gl.getUniformLocation(program,n)]));
     particleProgram=gl.createProgram();
     gl.attachShader(particleProgram,compile(gl.VERTEX_SHADER,particleVertex));
     gl.attachShader(particleProgram,compile(gl.FRAGMENT_SHADER,particleFragment));
@@ -108,7 +105,7 @@ window.CosmosGPU=function(canvas){
     if(!gl.getProgramParameter(particleProgram,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(particleProgram));
     particleBuffer=gl.createBuffer();
     particleUniforms=Object.fromEntries(
-      ["viewport","pan","viewRotation","projection","zoom","base","pixelRatio","focus","focusBlend","time","objectFocus"]
+      ["viewport","pan","viewRotation","projection","zoom","base","pixelRatio","focus","focusBlend","time","detail"]
         .map(n=>[n,gl.getUniformLocation(particleProgram,n)])
     );
     particleAttribs=["position","tint","sector","size"].map((n,i)=>({loc:gl.getAttribLocation(particleProgram,n),size:[3,3,1,1][i],offset:[0,12,24,28][i]}));
@@ -176,7 +173,7 @@ window.CosmosGPU=function(canvas){
       gl.enableVertexAttribArray(a);
       gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
       gl.uniform2f(uniforms.resolution,w,h);
-      for(const n of ["time","yaw","pitch","warp","focusBlend","objectFocus"])gl.uniform1f(uniforms[n],Number(s[n]));
+      for(const n of ["time","yaw","pitch","focusBlend","detail"])gl.uniform1f(uniforms[n],Number(s[n]));
       const tint=[1,3,5].map(k=>parseInt(s.tint.slice(k,k+2),16)/255);
       gl.uniform3f(uniforms.tint,...tint);
       gl.uniform3f(uniforms.core,s.core.x*w/s.W,(s.H-s.core.y)*h/s.H,Math.max(8,57*s.core.s)*h/s.H);
@@ -190,7 +187,7 @@ window.CosmosGPU=function(canvas){
         gl.uniform3f(particleUniforms.pan,s.pan.x,s.pan.y,s.pan.z);
         gl.uniformMatrix3fv(particleUniforms.viewRotation,false,s.viewRotation);
         gl.uniform4fv(particleUniforms.projection,s.projection);
-        for(const n of ["zoom","base","focus","focusBlend","time","objectFocus"])gl.uniform1f(particleUniforms[n],Number(s[n]));
+        for(const n of ["zoom","base","focus","focusBlend","time","detail"])gl.uniform1f(particleUniforms[n],Number(s[n]));
         gl.uniform1f(particleUniforms.pixelRatio,w/s.W);
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.SRC_ALPHA,gl.ONE);
