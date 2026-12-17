@@ -1,6 +1,6 @@
 # Knowledge Atlas · 知识星图
 
-[打开万象星海](https://www.guofei.site/knowledge-atlas/cosmos.html) · [浏览完整目录](https://www.guofei.site/knowledge-atlas/cosmos.html#archive) · [采集与维护规范](landscape_context.md) · [开发与发布](AGENTS.md)
+[打开万象星海](https://www.guofei.site/knowledge-atlas/) · [浏览完整目录](https://www.guofei.site/knowledge-atlas/#archive) · [采集与维护规范](landscape_context.md) · [开发与发布](AGENTS.md)
 
 知识星图将 [郭飞个人网站](https://www.guofei.site/) 的公开技术文章、开源项目、读书笔记、书目与个人成果组织为 11 个知识领域。星体与同页目录一一对应。所有条目直接展开，精选决定视觉强调，不影响普通条目的收录。
 
@@ -12,7 +12,7 @@
 
 ## 更新
 
-日常开发采用 `devNN.html` 和 `devNN/` 的成对版本，按数字从最新可用的编号继续。正式版 `cosmos.html` 经确认后独立发布。原主题知识地图 `index.html` 仅供历史链接访问，不再更新。
+日常开发采用 `devNN.html` 和 `devNN/` 的成对版本，按数字从最新可用的编号继续。正式版经确认后发布到根目录的 `index.html`。
 
 目录是定期采集的静态快照。新版采集时按主站加载后的实际锚点核对章节链接，分别按作者的 🔥 标记、个人仓库 Star 数和二级笔记字数确定精选。阈值、例外和验证步骤见 [维护规范第 10 节](landscape_context.md#10-数据采集规则)。主站内容与个人笔记单独维护。
 

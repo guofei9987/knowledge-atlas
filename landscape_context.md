@@ -97,7 +97,7 @@
 ## 9. 独立仓库发布约定
 
 - 仓库：https://github.com/guofei9987/knowledge-atlas ，默认分支 main。
-- 唯一持续维护的正式入口为 [知识星图](https://www.guofei.site/knowledge-atlas/cosmos.html)。index.html 保留为历史存档，既有书签仍可访问，停止更新和双页同步。新编号版本不再展示通往旧地图的入口。
+- [知识星图](https://www.guofei.site/knowledge-atlas/) 的正式入口为仓库根目录的 `index.html`。
 - GitHub Pages 使用 main / (root)，保留 .nojekyll；无需构建流程，不修改原个人网站仓库。
 - 数据获取遵循当前 Project instructions：优先访问线上 JSON，标准 HTTP 失败时尝试 TinyFish，不将历史快照当作最新数据。无法取得时明确披露限制。
 
@@ -142,7 +142,7 @@
 
 ### 2026-12-04 电影版视觉决策
 
-- `cosmos.html` 只保留电影级渲染、固定极致画质，不增加视觉模式或画质切换；说明建议使用电脑浏览器。知识导航可打开和收起，不是另一渲染模式。页面统计保留非实时说明，不展示“其他领域保留上一版数据快照”字样；数据口径仍在维护记录中如实说明。
+- `index.html` 只保留电影级渲染、固定极致画质，不增加视觉模式或画质切换；说明建议使用电脑浏览器。知识导航可打开和收起，不是另一渲染模式。页面统计保留非实时说明，不展示“其他领域保留上一版数据快照”字样；数据口径仍在维护记录中如实说明。
 - 使用本地 cosmos-gpu.js（星云、核心、粒子）、cosmos-scenery.js（领域景观）和 cosmos-cinematic.css。各 devNN.html 使用 devNN/ 下的独立资源。正式版引用根目录的三个资源。发布须经用户明确确认。
 
 
