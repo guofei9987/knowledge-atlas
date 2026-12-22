@@ -214,7 +214,7 @@ main{padding:0 14px 30px}
 @media(prefers-reduced-motion:reduce){
 html{scroll-behavior:auto}
 }</style>
-<link rel="stylesheet" href="cosmos-cinematic.css?v=29"></head>
+<link rel="stylesheet" href="cosmos-cinematic.css?v=30"></head>
 <body>
 <main>
 <section class="cosmos-hero universe" id="universe" aria-label="交互式知识宇宙">
@@ -244,13 +244,16 @@ html{scroll-behavior:auto}
 <nav class="rail-links" aria-label="知识目录">
   <a href="#archive">完整目录<span aria-hidden="true">↓</span></a>
 </nav>
-<div class="overline" id="sector-count">知识领域</div><div id="sector-list"></div><div class="rail-foot"><span class="gold-star">✦</span> 精选条目 &nbsp; <span class="ordinary-star">·</span> 普通知识<br>星体分布与装饰星尘为艺术化布局，非知识距离测量。</div></aside>
-<div class="sky"><canvas id="cosmic-gpu" aria-hidden="true"></canvas><canvas id="star-canvas" tabindex="0" aria-label="知识星系互动图。拖动旋转，滚轮缩放，方向键旋转，点击星体查看知识。按 Escape 返回所属星团。"></canvas>
+<div class="overline" id="sector-count">知识领域</div><div id="sector-list"></div><div class="rail-foot"><span class="gold-star">✦</span> 精选条目 &nbsp; <span class="ordinary-star">·</span> 普通知识<br>点击空白或按 Esc 返回上一级，按 0 回到全景。<br>星体分布与装饰星尘为艺术化布局，非知识距离测量。</div></aside>
+<div class="sky"><canvas id="cosmic-gpu" aria-hidden="true"></canvas><canvas id="star-canvas" tabindex="0" aria-label="知识星系互动图。拖动旋转，滚轮缩放，方向键旋转，点击星体查看知识。点击空白或按 Escape 返回上一级，按 0 回到全景。"></canvas>
 <div class="sky-title" id="sky-title">
   <h2 id="sky-heading">万象星海</h2>
   <div id="cosmic-search-count"></div><button id="cosmic-breadcrumb" type="button" hidden></button><a id="cosmic-read" hidden target="_blank" rel="noopener noreferrer">打开原文 ↗</a></div><div id="sector-labels" aria-hidden="true"></div><div id="sky-tooltip" role="status"></div>
 <div class="sky-signature" lang="en">guofei<span class="signature-dot">.</span><span class="signature-tld">site</span></div>
 <div class="sky-controls" role="group" aria-label="星图控制">
+  <button id="prev-sector" type="button" class="sky-key" title="上一个知识星团" aria-label="上一个知识星团">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14M19 5 8 12l11 7Z"/></svg>
+  </button>
   <button id="playback-toggle" type="button" class="sky-key" aria-expanded="false" aria-controls="playback-panel">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4.5 19 12 6.5 19.5Z"/></svg>自动播放<svg class="caret" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 10 4-4 4 4"/></svg>
   </button>
@@ -264,12 +267,6 @@ html{scroll-behavior:auto}
       <span>星海漫游<small>缓慢游览，沿途展示条目标题</small></span><span class="stop-mode">停止</span>
     </button>
   </div>
-  <button id="prev-sector" type="button" class="sky-key" title="上一个知识星团" aria-label="上一个知识星团">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14M19 5 8 12l11 7Z"/></svg>
-  </button>
-  <button id="reset-view" type="button" class="sky-key" title="返回全景">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="2.8" fill="currentColor" stroke="none"/></svg>全景
-  </button>
   <button id="next-sector" type="button" class="sky-key" title="下一个知识星团" aria-label="下一个知识星团">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v14M5 5l11 7-11 7Z"/></svg>
   </button>
@@ -2817,8 +2814,8 @@ html{scroll-behavior:auto}
       <footer>来源：<a href="https://www.guofei.site/api/posts.json" target="_blank" rel="noopener noreferrer">posts.json</a> · <a href="https://www.guofei.site/tags.json" target="_blank" rel="noopener noreferrer">tags.json</a> · <a href="https://www.guofei.site/reading.json" target="_blank" rel="noopener noreferrer">reading.json</a> · <a href="https://www.guofei.site/books.html" target="_blank" rel="noopener noreferrer">书单</a> · <a href="https://www.guofei.site/open_source.html" target="_blank" rel="noopener noreferrer">开源</a> · <a href="https://www.guofei.site/certification.html" target="_blank" rel="noopener noreferrer">证书</a> · <a href="https://www.guofei.site/me.html" target="_blank" rel="noopener noreferrer">个人简介</a>。技术主链接优先采用本次线上 posts.json / tags.json；未匹配的旧技术条目保留文本，不提供未经确认的链接。Steam：<a href="https://www.guofei.site/get_data/steam.json" target="_blank" rel="noopener noreferrer">steam.json</a>（摘要 86 款，返回明细 41 款，未列出的 45 款不编造）。GitHub Star 总量依据 <a href="https://www.guofei.site/api/cnt_github_repo.json" target="_blank" rel="noopener noreferrer">cnt_github_repo.json</a>（2026-12-20 获取，50 个仓库合计 25,044 Stars）；目录原有 43 个仓库，其中 40 个同步更新，另 3 个保留历史统计。资格精选依据 <a href="https://www.guofei.site/api/certification.json" target="_blank" rel="noopener noreferrer">certification.json</a>（2026-12-09 获取），未精选证书请查阅个人网站证书页；考试及历史证书不代表当前执业资格。笔记与书单采自 2026-12-20 的 reading.json 和 book_list.json，覆盖 91 个主题、413 个目录小节及 335 条阅读记录。书单包含影视和合集。仅将有明确对应笔记的 5 心书目列为阅读精选，字数仅作统计。模块统计为展示单元数，不代表能力等级。无远程资源加载。</footer>
     </div>
 </main>
-<script src="cosmos-gpu.js?v=29"></script>
-<script src="cosmos-scenery.js?v=29"></script>
+<script src="cosmos-gpu.js?v=30"></script>
+<script src="cosmos-scenery.js?v=30"></script>
 <script>(function cosmosRuntime(){
   "use strict";
   const $=id=>document.getElementById(id),canvas=$("star-canvas"),ctx=canvas.getContext("2d");
@@ -3725,6 +3722,15 @@ html{scroll-behavior:auto}
     }
     return nearest;
   }
+  const DRAG_THRESHOLD=4,STAR_GUARD=12; // CSS pixels
+  function stepBack(point){
+    if(touring){takeControl();return true;}
+    if(query||!focusedDomain)return false;
+    // A near miss should neither select a star nor take us out of the current view.
+    if(point&&nearestHit(screenNodes,point.x,point.y,q=>q.item.domain===focusedDomain?STAR_GUARD:0))return false;
+    focusOn(selectedItem?focusedDomain:null);
+    return true;
+  }
   function sectorLabelAt(x,y){
     if(view.labels<.35)return null;
     return screenDomains.find(({label:l})=>l&&x>=l.x&&x<=l.x+l.w&&y>=l.y&&y<=l.y+l.h);
@@ -3781,18 +3787,21 @@ html{scroll-behavior:auto}
   }
   canvas.addEventListener("pointerdown",e=>{
     if(e.button!==0)return;
+    if(pointer){pointer.moved=true;return;}
+    const wasPlaying=!!touring;
     takeControl();
     hover=null;
     const p=pos(e);
-    pointer={x:p.x,y:p.y,ox:p.x,oy:p.y,moved:false};
+    pointer={id:e.pointerId,x:p.x,y:p.y,ox:p.x,oy:p.y,moved:false,wasPlaying};
     canvas.setPointerCapture(e.pointerId);
     tip.style.display="none";
   });
   canvas.addEventListener("pointermove",e=>{
     const p=pos(e);
     if(pointer){
+      if(pointer.id!==e.pointerId)return;
       const dx=p.x-pointer.x,dy=p.y-pointer.y;
-      if(Math.hypot(p.x-pointer.ox,p.y-pointer.oy)>4)pointer.moved=true;
+      if(Math.hypot(p.x-pointer.ox,p.y-pointer.oy)>DRAG_THRESHOLD)pointer.moved=true;
       if(pointer.moved)orbit(dx*.005,dy*.005);
       pointer.x=p.x;
       pointer.y=p.y;
@@ -3806,21 +3815,24 @@ html{scroll-behavior:auto}
     canvas.style.cursor=hover?"pointer":"grab";
   });
   canvas.addEventListener("pointerup",e=>{
-    if(!pointer)return;
-    const click=!pointer.moved;
+    if(pointer?.id!==e.pointerId)return;
+    const {moved,wasPlaying,ox,oy}=pointer;
     pointer=null;
     if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);
-    if(!click)return;
     const p=pos(e);
+    if(moved||Math.hypot(p.x-ox,p.y-oy)>DRAG_THRESHOLD)return;
     const hit=pick(p.x,p.y);
     if(hit?.chapter){
       const href=hit.chapter.href;
       if(href)window.open(href,"_blank","noopener,noreferrer");
     }else if(hit?.item)focusOn(hit.item);
     else if(hit?.domain)focusOn(hit.domain);
-    else if(selectedItem&&!query)focusOn(focusedDomain);
+    else if(!wasPlaying)stepBack(p);
   });
-  canvas.addEventListener("pointercancel",()=>{pointer=null;hover=null;tip.style.display="none";request();});
+  canvas.addEventListener("pointercancel",e=>{
+    if(pointer?.id!==e.pointerId)return;
+    pointer=null;hover=null;tip.style.display="none";request();
+  });
   canvas.addEventListener("pointerleave",()=>{hover=null;tip.style.display="none";request();});
   function adjustZoom(factor){
     takeControl();
@@ -3845,7 +3857,6 @@ html{scroll-behavior:auto}
   $("zoom-in").addEventListener("click",()=>adjustZoom(CAMERA.zoomStep));
   $("zoom-out").addEventListener("click",()=>adjustZoom(1/CAMERA.zoomStep));
   rotateBtn.addEventListener("click",()=>{rotating=!rotating;syncRotate();request();});
-  $("reset-view").addEventListener("click",()=>focusOn(null));
   canvas.addEventListener("keydown",e=>{
     switch(e.key){
       case "ArrowLeft":orbit(-.12,0);break;
@@ -3854,16 +3865,22 @@ html{scroll-behavior:auto}
       case "ArrowDown":orbit(0,.08);break;
       case "+":case "=":adjustZoom(CAMERA.zoomStep);break;
       case "-":adjustZoom(1/CAMERA.zoomStep);break;
-      case "0":focusOn(null);break;
       default:return;
     }
     e.preventDefault();
   });
   $("cosmic-breadcrumb").addEventListener("click",()=>focusOn(focusedDomain));
   universe.addEventListener("keydown",e=>{
-    if(e.key!=="Escape"||e.defaultPrevented)return;
-    if(menu){e.preventDefault();closeMenu(true);return;}
-    if(selectedItem&&!query){e.preventDefault();focusOn(focusedDomain);canvas.focus({preventScroll:true});}
+    if(e.defaultPrevented||e.isComposing||e.repeat)return;
+    if(e.key==="Escape"){
+      if(menu){e.preventDefault();closeMenu(true);return;}
+      if(!stepBack())return;
+    }else if(e.key==="0"&&e.target!==search&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+      closeMenu();
+      focusOn(null);
+    }else return;
+    e.preventDefault();
+    canvas.focus({preventScroll:true});
   });
 
   const full=$("full-screen");
