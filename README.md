@@ -1,6 +1,6 @@
 # Knowledge Atlas · 知识星图
 
-[打开万象星海](https://www.guofei.site/knowledge-atlas/) · [浏览完整目录](https://www.guofei.site/knowledge-atlas/#archive) · [采集与维护规范](landscape_context.md) · [开发与发布](AGENTS.md)
+[打开知识星图](https://www.guofei.site/knowledge-atlas/) · [浏览完整目录](https://www.guofei.site/knowledge-atlas/#archive) · [采集与维护规范](landscape_context.md) · [开发与发布](AGENTS.md)
 
 知识星图将 [郭飞个人网站](https://www.guofei.site/) 的公开技术文章、开源项目、读书笔记、书目与个人成果组织为 11 个知识领域。星体与同页目录一一对应。所有条目直接展开，精选决定视觉强调，不影响普通条目的收录。
 
